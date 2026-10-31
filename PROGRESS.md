@@ -56,3 +56,4 @@
 
 ## 2026-10-31
 - hyprland: la ñ se escribe con `send_shortcut` y la distribución propia `usn`, sin `wtype` (detalle en `stow/hyprland/.config/hypr/PROGRESS.md`).
+- multimedia: fuente «Micro de voz» con `filter-chain` dentro de PipeWire, para corregir el micro digital interno. Medida con la voz de Jose: la desviación tonal baja de 4,5 a 2,6 dB y la voz sube unos 7 dB. Respuesta real verificada en una instancia temporal de PipeWire.
