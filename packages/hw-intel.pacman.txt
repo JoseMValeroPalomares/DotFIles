@@ -3,3 +3,4 @@ intel-ucode
 intel-media-driver
 libva-intel-driver
 libva-utils
+vulkan-intel
