@@ -9,6 +9,8 @@ Centro de notificaciones arriba a la derecha (420 px), con tema propio basado en
 - `config.json`: posición, tamaños, widgets (botones rápidos, volumen, brillo, MPRIS).
 - `style.css`: estilo completo por secciones (tokens, panel, tarjetas, widgets).
 - `scripts/`: botones del panel, generador de iconos y `notifyd`.
+- `swaync.service.d/gpu-intel.conf`: swaync dibuja en la Intel. Sin esto, cada aviso despierta la NVIDIA
+  unos 4 s en portátiles híbridos. El aspecto no cambia.
 
 ## Iconos
 
