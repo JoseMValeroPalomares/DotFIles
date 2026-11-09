@@ -7,12 +7,19 @@
 local scriptsDir = require("configs.Paths").scripts
 local zoom = require("configs.Zoom")
 
+-- Escritorios especiales al 80 % y centrados. Sustituye a special_scale_factor = 0.8, que
+-- Hyprland 0.57 declara obsoleta y ya no aplica. Son píxeles calculados para 1920x1080;
+-- solo afecta a ventanas en mosaico: la dropterm es flotante y mantiene su tamaño.
+hl.workspace_rule({
+    workspace = "s[true]",
+    gaps_out = { top = 108, right = 195, bottom = 108, left = 195 },
+})
+
 hl.config({
 
     dwindle = {
         preserve_split = true,
         -- smart_split = true,
-        special_scale_factor = 0.8,
     },
 
     master = {
