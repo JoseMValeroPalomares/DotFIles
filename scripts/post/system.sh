@@ -93,6 +93,7 @@ post_system() {
     system_autologin
 
     run_sudo sysctl --system >/dev/null
+    run_sudo udevadm control --reload-rules
     run_sudo systemctl daemon-reload
 
     local u

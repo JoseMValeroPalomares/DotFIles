@@ -1,0 +1,3 @@
+# Anula /usr/lib/udev/rules.d/25-gpsd-usb.rules (gpsd viene como dependencia de waybar).
+# Esa regla toma cualquier CP210x, CH340, PL2303 o FTDI por un GPS y arranca gpsd sobre el puerto:
+# con el ESP32 conectado por USB, gpsd lo abre y le manda sondeos. Aquí no hay GPS.
