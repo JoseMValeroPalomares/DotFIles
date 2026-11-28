@@ -86,8 +86,8 @@
     "[java]": {
         "editor.defaultFormatter": "redhat.java",
         "editor.formatOnSave": true,
-        // Formatear solo las líneas cambiadas (con git) para no reescribir archivos enteros
-        "editor.formatOnSaveMode": "modificationsIfAvailable"
+        // Formatear SOLO las líneas cambiadas (con git); sin git no toca nada, nunca reescribe el archivo entero
+        "editor.formatOnSaveMode": "modifications"
     },
 
     // Python: basedpyright es el único servidor de lenguaje (sin esto, ms-python arrancaría Jedi en paralelo)
@@ -97,7 +97,7 @@
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnSave": true,
-        "editor.formatOnSaveMode": "modificationsIfAvailable"
+        "editor.formatOnSaveMode": "modifications"
     },
 
     // C/C++ y ESP32: clangd (del paquete clang de Arch). Lee compile_commands.json de build/,
@@ -107,24 +107,26 @@
         "-j=4",
         "--pch-storage=memory",
         "--header-insertion=never",
+        // Sin .clang-format en ninguna carpeta superior: estilo Microsoft (4 espacios, llaves en su línea), no LLVM
+        "--fallback-style=Microsoft",
         "--query-driver=/usr/bin/*gcc*,/usr/bin/*g++*,/usr/bin/*c++*,/home/jose/.arduino15/packages/esp32/tools/**/bin/*-gcc,/home/jose/.arduino15/packages/esp32/tools/**/bin/*-g++"
     ],
     "[c]": {
         "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
         "editor.formatOnSave": true,
-        "editor.formatOnSaveMode": "modificationsIfAvailable"
+        "editor.formatOnSaveMode": "modifications"
     },
     "[cpp]": {
         "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
         "editor.formatOnSave": true,
-        "editor.formatOnSaveMode": "modificationsIfAvailable"
+        "editor.formatOnSaveMode": "modifications"
     },
     // Web: Prettier (trae su motor; respeta .prettierrc si el proyecto lo tiene).
     // JSON/JSONC y Markdown se quedan con el formateador integrado para no reescribir settings.json ni los .md
     "[javascript][javascriptreact][typescript][typescriptreact][html][css][scss][less][vue]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.formatOnSave": true,
-        "editor.formatOnSaveMode": "modificationsIfAvailable"
+        "editor.formatOnSaveMode": "modifications"
     },
     // Errores de tipos también en .js sueltos (sin jsconfig.json)
     "js/ts.implicitProjectConfig.checkJs": true,

@@ -39,6 +39,19 @@
 	"on-scroll-down": "$HOME/Projects/panel-maestro/scripts/desktop/panel_agenda.py --mes +1",
 },
 
+// Contador en marcha del Panel (P-2): tiempo de lo que estás haciendo. Clic: pausar/seguir · clic derecho: menú.
+// Proceso continuo (sin interval): pinta cada segundo en local y pregunta al Panel cada 30 s o al cambiar algo.
+"custom/panel-contador": {
+	"format": "{}",
+	"return-type": "json",
+	"escape": false,
+	"tooltip": true,
+	"exec": "$HOME/Projects/panel-maestro/scripts/desktop/panel_contador.py",
+	"restart-interval": 10,
+	"on-click": "$HOME/Projects/panel-maestro/scripts/desktop/panel_contador.py --toggle",
+	"on-click-right": "$HOME/Projects/panel-maestro/scripts/desktop/panel_contador.py --menu",
+},
+
 "custom/hyprpicker": {
 	"format": "",
 	"on-click": "hyprpicker | wl-copy",

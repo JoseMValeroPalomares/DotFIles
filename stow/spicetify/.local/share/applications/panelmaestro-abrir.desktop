@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Panel · abrir carpeta
+Comment=Abre carpetas y archivos de la universidad y de los proyectos desde el Panel (panelmaestro://)
+Exec=/home/jose/Projects/panel-maestro/scripts/desktop/abrir/abrir.py %u
+Icon=folder-open
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/panelmaestro;

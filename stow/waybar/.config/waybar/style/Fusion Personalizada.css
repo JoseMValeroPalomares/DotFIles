@@ -139,7 +139,7 @@ tooltip label {
 #custom-playerctl, #custom-power_vertical, #custom-power,
 #custom-quit, #custom-reboot, #custom-settings,
 #custom-spotify, #custom-swaync, #custom-tty,
-#custom-updater, #custom-hyprpicker, #custom-weather, #custom-panel-agenda {
+#custom-updater, #custom-hyprpicker, #custom-weather, #custom-panel-agenda, #custom-panel-contador {
     padding-top: 4px;
     padding-bottom: 4px;
     padding-right: 6px;
@@ -154,6 +154,10 @@ tooltip label {
 #custom-panel-agenda.ahora { color: @mocha-green; }        /* un evento en curso */
 #custom-panel-agenda.retrasado { color: @mocha-red; }      /* tareas o rutinas de hoy con la hora pasada */
 #custom-panel-agenda.sin-conexion { opacity: 0.6; }        /* datos de la caché */
+#custom-panel-contador { color: @mocha-teal; }
+#custom-panel-contador.pausa { color: @mocha-subtext0; }   /* en pausa */
+#custom-panel-contador.pasado { color: @mocha-peach; }     /* más tiempo del previsto */
+#custom-panel-contador.sin-conexion { opacity: 0.6; }
 #custom-weather { color: @mocha-sapphire; }
 #custom-weather.sin-conexion,
 #custom-weather.sin-datos { opacity: 0.6; }  /* Datos viejos o sin red */

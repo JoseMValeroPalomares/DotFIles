@@ -41,6 +41,7 @@
     "custom/weather",
     "custom/separator#line",
     "custom/panel-agenda", // antes "clock": la agenda del Panel lleva la hora
+    "custom/panel-contador", // contador en marcha (vacío y oculto si no hay nada)
     "custom/separator#line",
     "custom/separator#blank",
     "wlr/taskbar"
