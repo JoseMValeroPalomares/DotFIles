@@ -25,5 +25,10 @@ hw_nvidia() {
             run_sudo envycontrol -s hybrid --rtd3 2
             mark ok "nvidia: envycontrol hybrid (reinicia para aplicarlo)"
         fi
+
+        # Linux 7.3 desactiva RTD3 en el probe del driver (NVIDIA open-gpu-kernel-modules#1507):
+        # gancho de modprobe que re-enlaza la GPU tras cargar «nvidia». No hace nada si RTD3 ya va.
+        install_system_file "$DOTFILES/hardware/files/nvidia-rtd3-rebind" /usr/local/sbin/nvidia-rtd3-rebind 755
+        install_system_file "$DOTFILES/hardware/files/nvidia-rtd3.conf" /etc/modprobe.d/nvidia-rtd3.conf 644
     fi
 }

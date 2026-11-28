@@ -65,3 +65,7 @@
 - Fuera del repo (depende de este equipo): en `/etc/fstab`, `/mnt/datos` lleva
   `x-systemd.before=systemd-user-sessions.service`. Con `nofail` no tenía orden respecto a la sesión:
   al apagar el 22-nov se desmontó con panel-maestro abierto y el NTFS quedó sucio.
+- nvidia: con Linux 7.3 la NVIDIA no suspendía («Runtime D3 status: Not supported», también con 620.73.04).
+  Es NVIDIA open-gpu-kernel-modules#1507: el hilo nv-probe no puede abrir el `config` de sysfs por la
+  raíz nullfs de los kthreads. Gancho `install nvidia` en `/etc/modprobe.d/nvidia-rtd3.conf` que re-enlaza
+  la GPU antes de cargar nvidia_drm (`hardware/files/nvidia-rtd3-rebind`); no hace nada si RTD3 ya va.

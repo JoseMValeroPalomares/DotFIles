@@ -1,0 +1,35 @@
+#!/bin/sh
+# Vuelve a enlazar la NVIDIA al driver para que RTD3 funcione con Linux 7.3.
+#
+# Desde 7.3 los hilos del kernel arrancan con una raíz vacía (nullfs). El hilo nv-probe del
+# driver no puede abrir /sys/bus/pci/devices/<bdf>/config y desactiva RTD3 en silencio
+# («Runtime D3 status: Not supported»). Si se enlaza de nuevo desde un proceso, sí lo abre.
+# https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507
+#
+# Lo llama /etc/modprobe.d/nvidia-rtd3.conf justo después de cargar «nvidia», antes de
+# nvidia_modeset/nvidia_drm/nvidia_uvm, cuando todavía nadie tiene abierta la GPU.
+# Si RTD3 ya está activo (driver corregido, kernel sin el fallo), no hace nada.
+# Siempre sale con 0 para no impedir que se cargue el resto de módulos.
+
+drv=/sys/bus/pci/drivers/nvidia
+log() { logger -t nvidia-rtd3 "$*" 2>/dev/null || :; }
+
+exec 9>/run/nvidia-rtd3-rebind.lock
+flock -w 15 9 || exit 0
+
+for dev in "$drv"/0000:*; do
+    [ -e "$dev" ] || continue
+    bdf=${dev##*/}
+    st=/proc/driver/nvidia/gpus/$bdf/power
+    grep -q 'Runtime D3 status: *Not supported' "$st" 2>/dev/null || continue
+
+    echo "$bdf" >"$drv/unbind" 2>/dev/null || { log "$bdf: no se pudo desenlazar"; continue; }
+    echo "$bdf" >"$drv/bind" 2>/dev/null || { sleep 1; echo "$bdf" >"$drv/bind" 2>/dev/null; }
+
+    if [ -e "$drv/$bdf" ]; then
+        log "$bdf re-enlazada: $(sed -n 's/^Runtime D3 status: *//p' "$st")"
+    else
+        log "$bdf: el driver no volvió a enlazarse; la NVIDIA queda sin usar hasta reiniciar"
+    fi
+done
+exit 0
