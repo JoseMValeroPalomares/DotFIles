@@ -57,3 +57,11 @@
 ## 2026-10-31
 - hyprland: la ñ se escribe con `send_shortcut` y la distribución propia `usn`, sin `wtype` (detalle en `stow/hyprland/.config/hypr/PROGRESS.md`).
 - multimedia: fuente «Micro de voz» con `filter-chain` dentro de PipeWire, para corregir el micro digital interno. Medida con la voz de Jose: la desviación tonal baja de 4,5 a 2,6 dB y la voz sube unos 7 dB. Respuesta real verificada en una instancia temporal de PipeWire.
+
+## 2026-11-28 (revisión tras actualizar)
+- gpsd (dependencia de waybar) arrancaba sobre `/dev/ttyUSB0`, el CP2102 del ESP32: su regla udev
+  toma cualquier CP210x por un GPS. Anulada con `system/files/etc/udev/rules.d/25-gpsd-usb.rules`;
+  `post_system` recarga ahora las reglas udev.
+- Fuera del repo (depende de este equipo): en `/etc/fstab`, `/mnt/datos` lleva
+  `x-systemd.before=systemd-user-sessions.service`. Con `nofail` no tenía orden respecto a la sesión:
+  al apagar el 22-nov se desmontó con panel-maestro abierto y el NTFS quedó sucio.
