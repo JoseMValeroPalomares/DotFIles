@@ -60,3 +60,13 @@ __pycache__/
 
 # Script local para limpiar las pruebas de este equipo (no va al repo)
 /limpiar-pruebas.sh
+
+# --- Notas de trabajo de Claude junto a cada configuración: son locales, no van al repo ---
+/stow/**/CLAUDE.md
+/stow/**/AGENTS.md
+/stow/**/PLAN.md
+/stow/**/PROGRESS.md
+/seeds/**/CLAUDE.md
+/seeds/**/AGENTS.md
+/seeds/**/PLAN.md
+/seeds/**/PROGRESS.md
