@@ -2,7 +2,7 @@
 # Alterna la salida del portátil entre altavoz y auriculares (clic central del módulo pulseaudio).
 # En el UCM de sof-hda-dsp son dos perfiles exclusivos de la misma tarjeta, no dos puertos:
 # hay que cambiar el perfil y después fijar el sink por defecto, porque si no WirePlumber
-# puede elegir el HDMI del monitor. Requiere «Auto-Mute Mode» en Disabled (alsactl store).
+# puede elegir el HDMI del monitor. Al pasar al altavoz desactiva «Auto-Mute Mode» (automute_off.py).
 
 iDIR="$HOME/.config/swaync/icons"
 
@@ -38,6 +38,9 @@ else
     destino="$perfil_auris"; patron="__Headphones__sink"
     icono="$iDIR/headphones.png"; texto="Auriculares (jack)"
 fi
+
+# Sin esto el altavoz sigue mudo con el jack puesto si el ajuste no se guardó con alsactl
+[[ "$destino" == "$perfil_altavoz" ]] && python3 -I "$HOME/.config/waybar/scripts/automute_off.py"
 
 pactl set-card-profile "$card" "$destino" || exit 1
 
