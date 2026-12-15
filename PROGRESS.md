@@ -75,3 +75,8 @@
   reconectara, y falló por DNS; `After=network-online.target` no sirve tras suspender. Drop-in
   `system/files/etc/systemd/system/reflector.service.d/reintentos.conf`: `Restart=on-failure` cada
   minuto, hasta 5 intentos por hora. Lo instala `post_system` con el resto de `system/files`.
+- red: el cable (`enp4s0`) tenía IP pero ninguna ruta IPv4 y todo salía por Wi-Fi. Con Wi-Fi y cable en
+  la misma red, la Wi-Fi contestaba al ARP de la IP del cable; NetworkManager lo vio como conflicto
+  («conflict detected … with host 98:59:7A:E3:22:FE», la MAC de `wlo1`) y quitó las rutas.
+  `system/files/etc/sysctl.d/90-arp-multihomed.conf`: `arp_ignore=1`, `arp_announce=2`. Verificado:
+  ruta por defecto por `enp4s0` (métrica 100, Wi-Fi 600) y HTTP 200 desde 192.168.1.50.
