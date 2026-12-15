@@ -69,3 +69,9 @@
   Es NVIDIA open-gpu-kernel-modules#1507: el hilo nv-probe no puede abrir el `config` de sysfs por la
   raíz nullfs de los kthreads. Gancho `install nvidia` en `/etc/modprobe.d/nvidia-rtd3.conf` que re-enlaza
   la GPU antes de cargar nvidia_drm (`hardware/files/nvidia-rtd3-rebind`); no hace nada si RTD3 ya va.
+
+## 2026-12-15
+- reflector: el timer semanal (`Persistent=true`) saltó al volver de suspensión, antes de que el Wi-Fi
+  reconectara, y falló por DNS; `After=network-online.target` no sirve tras suspender. Drop-in
+  `system/files/etc/systemd/system/reflector.service.d/reintentos.conf`: `Restart=on-failure` cada
+  minuto, hasta 5 intentos por hora. Lo instala `post_system` con el resto de `system/files`.
