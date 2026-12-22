@@ -1,0 +1,11 @@
+[Unit]
+Description=Carga /etc/hosts en la caché de DNS (~3 s, en segundo plano)
+After=systemd-resolved.service
+Requires=systemd-resolved.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/precargar-hosts
+
+[Install]
+WantedBy=multi-user.target

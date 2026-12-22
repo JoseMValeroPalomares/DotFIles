@@ -80,3 +80,9 @@
   («conflict detected … with host 98:59:7A:E3:22:FE», la MAC de `wlo1`) y quitó las rutas.
   `system/files/etc/sysctl.d/90-arp-multihomed.conf`: `arp_ignore=1`, `arp_announce=2`. Verificado:
   ruta por defecto por `enp4s0` (métrica 100, Wi-Fi 600) y HTTP 200 desde 192.168.1.50.
+- DNS: `/etc/hosts` es una lista de bloqueo de 26 MB y cada programa la leía entera en cada consulta (~60 ms de CPU,
+  ~100 ms por nombre). Ahora la lee una vez `systemd-resolved` (274 MB de RAM): ~20 ms la primera consulta y < 1 ms
+  las repetidas. `precargar-hosts` le da aparte los 225 nombres que descarta por formato (con «_» o guion final) y
+  recarga si cambia la lista. Bloqueo comprobado: 3008 de 3008 de la muestra y los 225. Zen usa DNS cifrado y
+  respeta el bloqueo por `/etc/hosts`: **no sacar la lista de ahí**. Tailscale en modo `resolvedManager`.
+  Deshacer: `sudo bash ~/backups/escritorio-2026-12-22/dns-cache.sh deshacer`. La parte del instalador, sin probar.

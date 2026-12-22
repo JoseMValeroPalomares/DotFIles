@@ -1,0 +1,8 @@
+[Unit]
+Description=Vuelve a cargar /etc/hosts en la caché de DNS cuando cambia
+
+[Path]
+PathChanged=/etc/hosts
+
+[Install]
+WantedBy=multi-user.target

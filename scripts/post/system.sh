@@ -101,6 +101,21 @@ post_system() {
              paccache.timer fstrim.timer reflector.timer plocate-updatedb.timer; do
         enable_service "$u"
     done
+
+    # Caché de DNS: Tailscale repone su resolv.conf al parar, así que el enlace se pone con él parado
+    if [[ $(readlink /etc/resolv.conf) != /run/systemd/resolve/stub-resolv.conf ]]; then
+        run_sudo mkdir -p /etc/systemd/resolve/static.d
+        for u in systemd-resolved.service precargar-hosts.path precargar-hosts.service; do
+            enable_service "$u"
+        done
+        local ts=0
+        systemctl is-active -q tailscaled && ts=1
+        ((ts)) && run_sudo systemctl stop tailscaled
+        backup_system_file /etc/resolv.conf
+        run_sudo ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+        run_sudo nmcli general reload dns-full
+        ((ts)) && run_sudo systemctl start tailscaled
+    fi
     log_info "zram se activa en el próximo arranque (o: sudo systemctl restart systemd-zram-setup@zram0)"
 }
 

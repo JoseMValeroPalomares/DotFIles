@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -I
+"""systemd-resolved descarta de /etc/hosts los nombres con «_» o con guiones al borde: aquí se le dan como registros
+propios, para que sigan bloqueados. Lo lanza precargar-hosts.service al arrancar y cada vez que cambia /etc/hosts."""
+import json, os, re, subprocess, sys
+RR = '/etc/systemd/resolve/static.d/hosts-raros.rr'
+ok = re.compile(r'(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*')
+raros = {}
+for l in open('/etc/hosts', encoding='utf-8', errors='replace'):
+    c = l.split('#', 1)[0].split()
+    if len(c) > 1 and c[0] in ('127.0.0.1', '0.0.0.0'):
+        raros.update((h.lower(), 1) for h in c[1:] if h.isascii() and not ok.fullmatch(h.lower()))
+if '--raros' in sys.argv:
+    print('\n'.join(raros)); sys.exit()
+nuevo = json.dumps([{'key': {'class': 1, 'type': 1, 'name': h}, 'address': [127, 0, 0, 1]} for h in raros], indent=0)
+try: viejo = open(RR).read()
+except OSError: viejo = None
+if nuevo != viejo:
+    with open(RR + '.nuevo', 'w') as f: f.write(nuevo)
+    os.chmod(RR + '.nuevo', 0o644); os.replace(RR + '.nuevo', RR)
+    subprocess.run(['systemctl', 'reload', 'systemd-resolved'])
+subprocess.run(['getent', '-s', 'hosts:resolve', 'ahosts', 'localhost'], stdout=subprocess.DEVNULL)  # que cargue ya la lista
