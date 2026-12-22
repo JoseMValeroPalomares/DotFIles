@@ -2,7 +2,7 @@
 
 ![Tema GTK/Qt](../../docs/capturas/theme.png)
 
-Catppuccin Mocha en GTK 3/4 (mauve), Kvantum y qt5ct/qt6ct; iconos bessurf-dark-purple y cursor catppuccin-mocha-lavender.
+Catppuccin Mocha en GTK 3/4 (mauve), con cristal y la paleta de wallust encima (`cristal.css`, y tema `cristal` de Kvantum para Qt); iconos bessurf-dark-purple y cursor catppuccin-mocha-lavender.
 
 ## Qué incluye
 

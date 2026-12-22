@@ -33,6 +33,16 @@ palette = "dark16"
 threshold = 11
 
 [templates]
+# Aplicaciones Qt: tema «cristal» de Kvantum y su paleta. Se ve al volver a abrir cada una.
+kvantum.template = 'kvantum-cristal.kvconfig'
+kvantum.target = '~/.config/Kvantum/cristal/cristal.kvconfig'
+kvantum-svg.template = 'kvantum-cristal.svg'
+kvantum-svg.target = '~/.config/Kvantum/cristal/cristal.svg'
+qt5ct.template = 'qtct-cristal.conf'
+qt5ct.target = '~/.config/qt5ct/colors/Cristal.conf'
+qt6ct.template = 'qtct-cristal.conf'
+qt6ct.target = '~/.config/qt6ct/colors/Cristal.conf'
+
 cava.template = 'colors-cava'
 cava.target = '~/.config/cava/config'
 
