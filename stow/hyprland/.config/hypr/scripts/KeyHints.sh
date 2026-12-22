@@ -59,6 +59,7 @@ GDK_BACKEND=$BACKEND yad \
 " ALT L" "Toggle Dwindle | Master Layout" "Hyprland Layout" \
 " SPACEBAR" "Toggle float" "single window" \
 " ALT SPACEBAR" "Toggle all windows to float" "all windows" \
+" SHIFT SPACEBAR" "Tidy floating windows" "size and position" \
 " ALT O" "Toggle Blur" "normal or less blur" \
 " CTRL O" "Toggle Opaque ON or OFF" "on active window only" \
 " Shift A" "Animations Menu" "Choose Animations via rofi" \

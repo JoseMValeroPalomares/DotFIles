@@ -55,21 +55,11 @@ hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(scriptsDir .. "/ClipManager.sh"), { d
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "fullscreen" })
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "maximize window" })
-hl.bind(mainMod .. " + SPACE", hl.dsp.window.float(), { description = "Float current window" })
--- Si hay alguna ventana en mosaico, flota todas; si ya flotan todas, las devuelve al mosaico
-hl.bind(mainMod .. " + ALT + SPACE", function()
-    local ws = hl.get_active_workspace()
-    if not ws then return end
-    local wins = hl.get_workspace_windows(ws.name)
-    local anyTiled = false
-    for _, w in ipairs(wins) do
-        if not w.floating then anyTiled = true break end
-    end
-    local action = anyTiled and "enable" or "disable"
-    for _, w in ipairs(wins) do
-        hl.dispatch(hl.dsp.window.float({ action = action, window = "address:" .. w.address }))
-    end
-end, { description = "Float all windows" })
+-- Flotantes que se colocan solas (tamaños y reparto en configs/FloatLayout.lua)
+local floats = require("configs.FloatLayout")
+hl.bind(mainMod .. " + SPACE", floats.toggle, { description = "Float current window" })
+hl.bind(mainMod .. " + ALT + SPACE", floats.toggle_all, { description = "Float all windows" })
+hl.bind(mainMod .. " + SHIFT + SPACE", floats.tidy, { description = "Tidy floating windows" })
 -- Terminal desplegable: se abre la primera vez que se pulsa y luego se muestra/oculta.
 -- Vive en special:dropterm; la animación specialWorkspaceIn/Out (animations/macOS.lua) la hace caer desde arriba.
 -- Tamaño y posición: regla "dropterm" en UserConfigs/WindowRules.lua
