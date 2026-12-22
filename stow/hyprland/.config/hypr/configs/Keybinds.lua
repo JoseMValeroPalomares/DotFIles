@@ -37,13 +37,13 @@ hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd(scriptsDir .. "/Refresh.sh"), {
 hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd(scriptsDir .. "/RofiEmoji.sh"), { description = "emoji menu" })
 hl.bind("SUPER + S", hl.dsp.exec_cmd("~/.local/bin/screenshot-ocr"), { description = "screenshot to text (OCR)" })
 
--- hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("rofi -show window"), { description = "window switcher" })
-hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("/bin/mi_script_captura.sh"), { description = "custom screenshot script" })
+hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"), { description = "window switcher" })
 
 hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd(scriptsDir .. "/ChangeBlur.sh"), { description = "toggle blur" })
 
 hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd(scriptsDir .. "/GameMode.sh"), { description = "game / power saving mode" })
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("superproductivity --enable-features=UseOzonePlatform --ozone-platform=wayland --enable-gpu"), { description = "open super productivity" })
+-- Super Productivity ya no está instalado: tecla libre
+-- hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("superproductivity --enable-features=UseOzonePlatform --ozone-platform=wayland --enable-gpu"), { description = "open super productivity" })
 
 -- Alterna dwindle/master en Lua (ChangeLayout.sh usaba `hyprctl keyword`, que no funciona con config Lua)
 hl.bind(mainMod .. " + ALT + L", function()
@@ -218,8 +218,11 @@ hl.bind(mainMod .. " + CTRL + SHIFT + Print", hl.dsp.exec_cmd(scriptsDir .. "/Sc
 hl.bind("ALT + Print", hl.dsp.exec_cmd(scriptsDir .. "/ScreenShot.sh --active"), { description = "screenshot active window" })
 
 
--- Mi propio script de screenshot
-hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("/bin/mi_script_captura.sh"), { description = "custom screenshot script" })
+-- Grabar una zona o ventana en vídeo; la misma tecla para (antes, un script que ya no existía)
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(scriptsDir .. "/ScreenRecord.sh"), { description = "record screen area (toggle)" })
+
+-- Cuentagotas: copia el color (#rrggbb) del punto que pulses
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "color picker" })
 
 
 -- Screenshot con swappy (otra herramienta de captura)

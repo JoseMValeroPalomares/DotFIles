@@ -96,3 +96,6 @@
 - [x] Code y Loupe despertaban la NVIDIA al enumerar Vulkan (Code, todo el rato: ~10 W): se abren con `en-intel`.
       Medidos sin problema: Spotify, KiCad, mousepad, xarchiver, swappy, nwg-look, pavucontrol, fastfetch.
       Los `.desktop` son copias con la ruta de `$HOME` escrita (/home/jose): cambiarla si el usuario es otro.
+- [x] SUPER+ALT+S graba una zona (wf-recorder, H.264 en la Intel, 5 % de CPU; `-d` necesita la ruta real del renderD, no el
+      enlace by-path). SUPER+SHIFT+P cuentagotas (hyprpicker). SUPER+CTRL+S vuelve a ser el selector de ventanas.
+- [x] git con delta (Catppuccin Mocha), zdiff3 e histogram.

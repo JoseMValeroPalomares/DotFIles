@@ -7,3 +7,4 @@ yazi
 7zip
 less
 man-db
+git-delta
