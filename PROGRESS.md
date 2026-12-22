@@ -86,3 +86,4 @@
   recarga si cambia la lista. Bloqueo comprobado: 3008 de 3008 de la muestra y los 225. Zen usa DNS cifrado y
   respeta el bloqueo por `/etc/hosts`: **no sacar la lista de ahí**. Tailscale en modo `resolvedManager`.
   Deshacer: `sudo bash ~/backups/escritorio-2026-12-22/dns-cache.sh deshacer`. La parte del instalador, sin probar.
+- batería: carga limitada al 80 % con UPower (`EnableChargeThreshold`); empieza a cargar por debajo del 70 %. Lo guarda UPower en `/var/lib/upower`, no el repo.
