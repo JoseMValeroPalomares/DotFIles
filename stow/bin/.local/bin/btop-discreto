@@ -1,0 +1,9 @@
+#!/bin/bash
+# btop sin despertar la NVIDIA: solo la enseña si ya está encendida (jugando, CUDA…). Dormida, usa una copia de tu
+# configuración sin ella (lo que cambies en su menú en ese caso no se guarda; para eso: command btop).
+c=${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf e=/sys/bus/pci/devices/0000:01:00.0/power/runtime_status
+if [[ -r $c && -r $e && $(<"$e") == suspended ]]; then
+    t=${XDG_RUNTIME_DIR:-/tmp}/btop-sin-nvidia.conf
+    sed 's/^shown_gpus *=.*/shown_gpus = "intel amd"/' "$c" >"$t" && exec /usr/bin/btop --config "$t" "$@"
+fi
+exec /usr/bin/btop "$@"

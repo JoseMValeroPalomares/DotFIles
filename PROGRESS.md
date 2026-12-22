@@ -87,3 +87,9 @@
   respeta el bloqueo por `/etc/hosts`: **no sacar la lista de ahí**. Tailscale en modo `resolvedManager`.
   Deshacer: `sudo bash ~/backups/escritorio-2026-12-22/dns-cache.sh deshacer`. La parte del instalador, sin probar.
 - batería: carga limitada al 80 % con UPower (`EnableChargeThreshold`); empieza a cargar por debajo del 70 %. Lo guarda UPower en `/var/lib/upower`, no el repo.
+
+## 2026-12-22 — aplicaciones de terminal
+
+- [x] tmux, kitty y zsh (detalle en `stow/zsh/.config/zsh/PROGRESS.md`), yazi, less, man-db y 7zip.
+- [x] mpv por la Intel (`gpu-next`, `vaapi`): CPU 12,2 → 3,8 %, memoria 743 → 241 MB, NVIDIA dormida (antes despierta).
+- [x] `btop-discreto`: btop despertaba la NVIDIA el 100 % del tiempo; ahora solo la enseña si ya está encendida.

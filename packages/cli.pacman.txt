@@ -3,3 +3,7 @@ btop
 fastfetch
 screen
 glmark2
+yazi
+7zip
+less
+man-db

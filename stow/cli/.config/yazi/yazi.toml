@@ -1,0 +1,11 @@
+# Explorador de archivos de la terminal: C-a e (ventana flotante) o la orden «y»
+[mgr]
+ratio = [1, 3, 4]
+sort_by = "natural"
+sort_dir_first = true
+linemode = "size"
+show_symlink = true
+
+[preview]
+max_width = 1200
+max_height = 1200

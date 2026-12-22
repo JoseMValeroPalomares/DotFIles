@@ -1,0 +1,33 @@
+#!/bin/bash
+# Ayudantes de los atajos de ~/.tmux.conf: enlaces PANEL | copiar PANEL | chuleta
+case $1 in
+enlaces) # los enlaces que han salido en el panel, el último arriba
+    l=$(tmux capture-pane -pJ -t "$2" -S -5000 | grep -oE '(https?|file)://[^][:space:]"'"'"'<>`{}|\\^]+' | sed -E 's/[).,;:!?»]+$//' | tac | awk '!v[$0]++')
+    [[ -n $l ]] || { echo; echo "  No hay enlaces en este panel."; sleep 1.2; exit; }
+    e=$(fzf --height=100% --border=none --multi --expect=ctrl-y --header='Intro: abrir  ·  Tab: marcar varios  ·  Ctrl+Y: copiar  ·  Esc: salir' <<<"$l") || exit 0
+    t=${e%%$'\n'*} u=${e#*$'\n'}
+    if [[ $t = ctrl-y ]]; then printf %s "$u" | wl-copy; else while read -r x; do setsid -f xdg-open "$x" >/dev/null 2>&1; done <<<"$u"; fi ;;
+copiar) # lo que ha escrito la última orden (marcas OSC 133 de .zshrc)
+    p=$2
+    tmux copy-mode -t "$p" \; send-keys -t "$p" -X previous-prompt -o
+    a=$(tmux display -p -t "$p" '#{e|-|:#{copy_cursor_y},#{scroll_position}}')
+    tmux send-keys -t "$p" -X next-prompt
+    b=$(tmux display -p -t "$p" '#{e|-|:#{copy_cursor_y},#{scroll_position}}')
+    tmux send-keys -t "$p" -X cancel
+    ((b > a)) || { tmux display -t "$p" "No encuentro la salida de la última orden"; exit 0; }
+    tmux capture-pane -pJ -t "$p" -S "$a" -E $((b - 1)) | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | wl-copy
+    tmux display -t "$p" "Copiada la salida de la última orden ($((b - a)) líneas)" ;;
+chuleta)
+    c=$'\e[38;2;167;151;225m' d=$'\e[38;2;137;180;250;1m' n=$'\e[0m'
+    f() { printf "   $c%-12s$n %s\n" "$1" "$2"; }
+    {
+    printf '\n %sPaneles y ventanas%s\n' "$d" "$n"
+    f "v / h" "dividir a la derecha / abajo"; f "x" "cerrar el panel"; f "z" "ampliar el panel (y volver)"; f "Alt+flechas" "moverse (sin C-a)"; f "c / n / 1…9" "nueva / nombre / ir a ella"
+    printf '\n %sVentanas flotantes%s\n' "$d" "$n"
+    f "Intro" "terminal rápida aquí"; f "e" "archivos (yazi)"; f "b" "sistema (btop)"; f "u" "enlaces de la pantalla"
+    printf '\n %sHistorial%s\n' "$d" "$n"
+    f "y" "copiar la última salida"; f "k / j" "orden anterior / siguiente"; f "[" "modo copia (/ busca, v marca, y copia)"
+    printf '\n %sSesiones%s\n' "$d" "$n"
+    f "d" "soltarla sin cerrarla"; f "s" "ver las que hay y volver"; f "r" "recargar tmux"
+    } | sed 1d | LESS= less -R~ --mouse -P ' q\: salir' ;;
+esac

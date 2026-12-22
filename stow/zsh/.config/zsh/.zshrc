@@ -235,3 +235,39 @@ alias reloj='kitty -o font_size=25 tty-clock -c -C 7 -b -d "%d/%m/%Y" & disown'
 
 alias elec='source /opt/esp-idf/export.sh'
 export FLYWIRE_V783_DIR="$HOME/fly"
+
+# ==============================================================================
+# TERMINAL: MARCAS DE CADA ORDEN, AVISO AL TERMINAR LAS LARGAS Y YAZI
+# ==============================================================================
+# Marcas (OSC 133) de dónde empieza cada orden y su salida: C-a k/j salta entre órdenes y C-a y copia la última salida.
+# Si una orden tarda más de 30 s y no estás mirando esa terminal, avisa al terminar (menos con programas interactivos).
+AVISO_SEG=30
+AVISO_NO=(claude codex nano vim nvim less man bat cat ssh tmux btop nvtop htop top yazi y python python3 ipython node code
+          ollama play mpv reloj tty-clock cbonsai cava journalctl watch tail fzf su bash zsh sleep)
+_orden_antes() { _ORDEN=$1 _ORDEN_T=$EPOCHSECONDS; [[ -n $TMUX ]] && print -n '\e]133;C\e\\' }
+_orden_despues() {
+    local r=$? s
+    # dentro del prompt, en su primera línea (el tema lo rehace cada vez): suelta, zsh la borra al limpiar la línea
+    [[ -n $TMUX && $PROMPT != *'133;A'* ]] && PROMPT=${PROMPT/╭/$'%{\e]133;A\e\\%}'╭}
+    [[ -n $_ORDEN ]] || return 0
+    local orden=$_ORDEN; (( s = EPOCHSECONDS - _ORDEN_T )); _ORDEN=
+    (( s >= AVISO_SEG && r != 130 )) || return 0
+    local -a p=(${(z)orden}); while [[ $p[1] == (sudo|time|nice|command|env|*=*) ]]; do shift p; done
+    (( ${AVISO_NO[(Ie)${p[1]:t}]} )) && return 0
+    # la estás mirando: ventana y panel activos, y la terminal con el foco
+    [[ -n $TMUX && $(tmux display -p -t $TMUX_PANE '#{window_active}#{pane_active} #{client_flags}') == '11 '*focused* ]] && return 0
+    local titulo="Terminado"; (( r )) && titulo="Ha fallado (código $r)"
+    notify-send -a Terminal -i utilities-terminal "$titulo · $(( s / 60 )) min $(( s % 60 )) s" "${orden[1,120]}" &!
+}
+preexec_functions+=(_orden_antes)
+precmd_functions=($precmd_functions _orden_despues)
+
+# y: explorador de archivos en la terminal; al salir con q te deja en la carpeta en la que estabas
+y() {
+    local t=$(mktemp -t yazi-cwd.XXXXXX) d
+    command yazi "$@" --cwd-file="$t"
+    d=$(<"$t"); command rm -f -- "$t"
+    [[ -n $d && $d != $PWD && -d $d ]] && builtin cd -- "$d"
+}
+export EDITOR=${EDITOR:-nano}
+alias btop='btop-discreto'     # no despierta la NVIDIA si está dormida

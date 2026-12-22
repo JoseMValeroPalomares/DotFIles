@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  #
 # Botones de waybar: terminal y gestor de archivos definidos en UserConfigs/01_UserDefaults.lua
 # (se preguntan a Hyprland, que tiene cargadas esas variables)
 
@@ -16,7 +17,7 @@ launch_files() {
 }
 
 if [[ "$1" == "--btop" ]]; then
-    $term --title btop sh -c 'btop'
+    $term --title btop sh -c '~/.local/bin/btop-discreto'
 elif [[ "$1" == "--nvtop" ]]; then
     $term --title nvtop sh -c 'nvtop'
 elif [[ "$1" == "--nmtui" ]]; then
