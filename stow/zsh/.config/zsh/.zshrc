@@ -76,6 +76,19 @@ path+=("$HOME/.local/bin" "$HOME/.spicetify")
 path=("${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default/bin" $path)
 fnm() { unfunction fnm; eval "$(command fnm env --shell zsh)"; fnm "$@" }
 
+# pip dentro de un entorno virtual: lo hace uv, con las mismas órdenes (~8 veces más rápido al instalar).
+# Si uv no admite algo (sale con 2), lo repite el pip de siempre. Fuera de un entorno, o con «command pip», todo igual.
+pip() {
+    if [[ -n $VIRTUAL_ENV && $1 == (install|uninstall|freeze|list|show|check) ]] && (( $+commands[uv] )); then
+        UV_COMPILE_BYTECODE=1 command uv pip "$@"
+        local r=$?
+        (( r == 2 )) || return r
+        print -ru2 -- "uv no ha podido con esto: lo repite pip"
+    fi
+    command pip "$@"
+}
+alias pip3='pip'
+
 # ==============================================================================
 # HISTORIAL "NIVEL DIOS"
 # ==============================================================================
