@@ -40,8 +40,18 @@ hl.window_rule({
     no_dim = true,
 })
 
+-- ── desenfoque: solo en paneles, nunca en ventanas ───────────
+-- El blur global está activo (UserDecorations.lua) para rofi, swaync y el overview. Las ventanas se
+-- quedan con su transparencia limpia de siempre y no cuestan GPU de más.
+hl.window_rule({
+    name = "windows-no-blur",
+    match = { class = ".*" },
+    no_blur = true,
+})
+
 -- ── swaync (notificaciones y centro de control) ──────────────
--- El CSS de GTK4 no puede desenfocar el fondo: el cristal lo pone Hyprland.
+-- El cristal del panel lo pide su CSS (backdrop-filter, GTK >= 4.24): Hyprland 0.57 ignora esta regla en apps
+-- GTK4 (hyprwm/Hyprland#16543). Se queda para cuando lo corrijan.
 -- ignore_alpha evita desenfocar las zonas transparentes alrededor de las tarjetas.
 for _, ns in ipairs({ "swaync-notification-window", "swaync-control-center" }) do
     hl.layer_rule({ match = { namespace = ns }, blur = true })
@@ -50,5 +60,14 @@ for _, ns in ipairs({ "swaync-notification-window", "swaync-control-center" }) d
 end
 
 -- ── wlogout (menú de energía, Super + L) ─────────────────────
--- Entra con un fundido (el desenfoque global está desactivado: el CSS oscurece el fondo).
+-- Entra con un fundido y desenfoca lo de detrás; el CSS además lo oscurece.
 hl.layer_rule({ match = { namespace = "logout_dialog" }, animation = "fade" })
+hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
+
+-- ── sombra: solo en ventanas flotantes ───────────────────────
+-- Da relieve a diálogos, visor y terminal desplegable; en mosaico no se vería (3 px de hueco).
+hl.window_rule({
+    name = "tiled-no-shadow",
+    match = { float = false },
+    no_shadow = true,
+})

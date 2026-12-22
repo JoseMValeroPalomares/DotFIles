@@ -1,7 +1,8 @@
 /* swaync · glass sobrio con acento de wallust
  * Acento: ~/.config/waybar/wallust/colors-waybar.css (cambia con el fondo); neutros fijos
- * GTK4 no soporta backdrop-filter: el desenfoque lo pone Hyprland (layerrule en
- * hypr/UserConfigs/WindowRules.lua), solo si decoration.blur está activo.
+ * Cristal: GTK >= 4.24 pasa backdrop-filter a Hyprland (ext-background-effect), que desenfoca lo de debajo si
+ * decoration.blur está activo. La fuerza la pone Hyprland, no el radio de aquí. Sin esa línea, Hyprland 0.57
+ * ignora la layerrule de blur en apps GTK4 (hyprwm/Hyprland#16543).
  * Recargar: swaync-client -rs
  */
 
@@ -17,7 +18,7 @@
 @define-color text        @ink;
 @define-color text-muted  alpha(@ink, 0.78);
 @define-color text-faint  alpha(@ink, 0.73);
-@define-color surface     alpha(@glass, 0.80);   /* panel y popups; sin blur global en Hyprland */
+@define-color surface     alpha(@glass, 0.68);   /* panel; deja ver el desenfoque sin perder contraste */
 @define-color card        alpha(@ink, 0.06);   /* tarjetas dentro del panel */
 @define-color card-hover  alpha(@ink, 0.10);
 @define-color stroke      alpha(@ink, 0.10);
@@ -220,7 +221,7 @@ scrollbar slider:hover { background: alpha(@ink, 0.4); }
 /* ── Notificaciones flotantes ───────────────────────────── */
 /* Acento más claro para que destaque sobre el fondo oscuro */
 @define-color accent-hi   mix(@accent, @ink, 0.35);
-@define-color surface-hi  alpha(mix(@glass, @ink, 0.05), 0.80);
+@define-color surface-hi  alpha(mix(@glass, @ink, 0.05), 0.80);   /* avisos: aquí el cristal no llega, más opaco */
 
 /* Hueco con el borde derecho (49 px) y con la tarjeta de arriba */
 .floating-notifications .notification-row .notification-background { padding: 6px 49px 4px 10px; }
@@ -283,6 +284,7 @@ scrollbar slider:hover { background: alpha(@ink, 0.4); }
 
 /* ── Centro de control ──────────────────────────────────── */
 .control-center {
+  backdrop-filter: blur(16px);
   background: @surface;
   border: 1px solid @stroke-hi;
   border-radius: var(--radius-panel);

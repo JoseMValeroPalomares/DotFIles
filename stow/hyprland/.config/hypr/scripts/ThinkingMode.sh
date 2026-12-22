@@ -10,6 +10,9 @@ icon_on="$HOME/.claude/icons/claude-code.png"
 icon_off="$HOME/.claude/icons/claude-code-off.png"
 tag="modo-pensando"
 
+# Al terminar, avisa a Waybar para que cambie el icono al momento (custom/modo-pensando, señal 10)
+trap 'pkill -RTMIN+10 -x waybar' EXIT
+
 pids=$(pgrep -f "systemd-inhibit --who=$tag")
 
 if [[ -n "$pids" ]]; then

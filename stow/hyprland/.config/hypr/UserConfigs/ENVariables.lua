@@ -106,3 +106,7 @@ hl.env("LIBVA_DRIVER_NAME", "iHD")
 hl.env("LIBVA_DRI3_DISABLE", 0)
 
 hl.env("LIBVA_DRIVERS_PATH", "/usr/lib/dri")
+
+-- Apps GTK4 (pavucontrol, monitor del sistema…): dibujar con OpenGL, que va por la Intel. Con Vulkan (por defecto)
+-- GTK elige la NVIDIA y la tiene despierta mientras la app está abierta. Solo afecta a GTK4: prime-run sigue igual.
+hl.env("GSK_RENDERER", "ngl")

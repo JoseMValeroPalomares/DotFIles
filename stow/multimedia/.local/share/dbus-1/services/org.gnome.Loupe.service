@@ -1,0 +1,5 @@
+# Loupe dibuja en la Intel: con Vulkan por defecto elegía la NVIDIA y la tenía despierta mientras estaba abierto.
+# Tapa a /usr/share/dbus-1/services/org.gnome.Loupe.service; borrar este archivo lo deja como venía.
+[D-BUS Service]
+Name=org.gnome.Loupe
+Exec=/usr/bin/env VK_LOADER_DRIVERS_SELECT=*intel* __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json /usr/bin/loupe --gapplication-service

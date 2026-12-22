@@ -113,7 +113,7 @@
 		"activo": "󰅶 ",
 	},
 	"return-type": "json",
-	"interval": 2,
+	"interval": 60, // antes 2 s: ThinkingMode.sh ya avisa con la señal 10
 	"signal": 10,
 	"exec": "$HOME/.config/waybar/scripts/modo_pensando.sh",
 	"on-click": "$HOME/.config/hypr/scripts/ThinkingMode.sh; pkill -RTMIN+10 waybar",

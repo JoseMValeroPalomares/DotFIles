@@ -31,6 +31,7 @@ hl.config({
 
     decoration = {
         rounding = 10,
+        rounding_power = 2.6, -- esquina continua (squircle), como macOS; 2 = círculo
 
         active_opacity = 1.0,
         inactive_opacity = 1.0,
@@ -41,21 +42,22 @@ hl.config({
         dim_special = 0.5,
 
         shadow = {
-            enabled = false,
-            range = 3,
-            render_power = 1,
+            enabled = true, -- solo flotantes: regla tiled-no-shadow en UserConfigs/WindowRules.lua
+            range = 22,
+            render_power = 3,
 
-            color = colors.color12,
-            -- color_inactive = colors.color10,
-            color_inactive = 0x50000000,
+            color = 0x8c000000,
+            color_inactive = 0x59000000,
         },
 
+        -- Cristal esmerilado solo en los paneles (rofi, swaync, wlogout, overview): las ventanas llevan no_blur en
+        -- UserConfigs/WindowRules.lua, así el fondo animado se sigue viendo nítido tras el terminal.
         blur = {
-            enabled = false,
-            size = 4,
-            passes = 2,
+            enabled = true,
+            size = 8,
+            passes = 1, -- una pasada basta: ~1 punto de GPU, y solo con un panel abierto
             new_optimizations = true,
-            xray = true,
+            xray = false, -- desenfoca lo que hay justo debajo, no solo el fondo de pantalla
             ignore_opacity = true,
             special = false,
             popups = false,
