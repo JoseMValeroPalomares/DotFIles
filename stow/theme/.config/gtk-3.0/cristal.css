@@ -1,0 +1,43 @@
+/* Cristal para las aplicaciones GTK3, con la paleta de wallust (wallust.css lo escribe él con cada fondo).
+   0.74 de opacidad: el texto pasa de 4,5:1 incluso con una nube blanca detrás. Quitar: borra su @import de gtk.css. */
+@import url("wallust.css");
+
+/* los que toman el color del tema por su nombre (Qalculate) */
+@define-color theme_base_color @c_fondo;
+@define-color theme_bg_color @c_fondo;
+@define-color theme_selected_bg_color @c_acento;
+
+window.background:not(.popup):not(.tooltip) { background-color: alpha(@c_fondo, 0.74); }
+
+/* todo lo que va encima deja ver ese único cristal (si no, se sumarían capas) */
+window.background .view:not(:selected), window.background iconview:not(:selected), window.background treeview.view:not(:selected),
+window.background textview, window.background textview text, window.background scrolledwindow, window.background viewport,
+window.background .sidebar, window.background toolbar, window.background menubar, window.background statusbar,
+window.background notebook, window.background notebook > stack, window.background notebook > header, window.background paned,
+window.background list, window.background actionbar, window.background grid, window.background box {
+    background-color: alpha(@c_fondo, 0); background-image: none; /* (no «transparent»: Blueman lee este color y saldría negro) */
+}
+window.background .sidebar, window.background notebook > header { background-color: alpha(black, 0.16); }
+headerbar, .titlebar { background-color: alpha(black, 0.16); background-image: none; box-shadow: none; }
+
+/* acento */
+window.background .view:selected, window.background iconview:selected, window.background treeview.view:selected,
+window.background .sidebar treeview.view:selected, window.background row:selected {
+    background-color: alpha(@c_acento, 0.42); color: white; }
+textview text selection, entry selection, label selection { background-color: alpha(@c_acento, 0.55); color: white; }
+window.background entry { background-color: alpha(black, 0.24); }
+window.background entry:focus { box-shadow: inset 0 0 0 1px @c_acento; }
+progressbar progress, scale highlight, levelbar block.filled { background-color: @c_acento; }
+/* (los :not repetidos solo suben la prioridad: el tema pinta el tirador con un SVG malva en reglas muy concretas) */
+window.background:not(.a):not(.b) scale highlight { background-image: image(@c_acento); }
+window.background:not(.a):not(.b):not(.c) scale slider {
+    color: @c_acento; background-image: radial-gradient(circle, @c_claro 7px, transparent 8px); background-size: auto; box-shadow: none; }
+window.background:not(.a):not(.b):not(.c) scale:disabled slider { background-image: radial-gradient(circle, alpha(@c_claro, 0.4) 7px, transparent 8px); }
+switch:checked, check:checked, radio:checked { background-color: @c_acento; color: white; }
+button.suggested-action, button.default { background-color: alpha(@c_acento, 0.75); color: white; }
+notebook > header tab:checked { box-shadow: inset 0 -2px @c_acento; color: @c_claro; }
+*:link, button.link { color: @c_claro; }
+
+/* menús: casi opacos, que se leen encima de cualquier cosa */
+menu, .menu, popover.background { background-color: alpha(@c_fondo, 0.95); border: 1px solid alpha(@c_acento, 0.35); }
+menu menuitem:hover, popover modelbutton:hover { background-color: alpha(@c_acento, 0.42); color: white; }

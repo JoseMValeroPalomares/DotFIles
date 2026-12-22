@@ -79,3 +79,9 @@ quickshell-overview.target = "~/.config/quickshell/overview/colors.json"
 # Base fija Catppuccin Alt Mocha; de Wallust solo los acentos. Se ve al recargar la ventana de Code.
 vscode.template = 'colors-vscode.json'
 vscode.target = '~/.vscode-oss/extensions/local.wallust-theme-1.0.0/themes/wallust-color-theme.json'
+
+# Aplicaciones GTK3 y GTK4: colores del cristal (gtk-3.0/cristal.css y gtk-4.0/cristal.css). Se ve al volver a abrir cada una.
+gtk3.template = 'colors-gtk.css'
+gtk3.target = '~/.config/gtk-3.0/wallust.css'
+gtk4.template = 'colors-gtk.css'
+gtk4.target = '~/.config/gtk-4.0/wallust.css'

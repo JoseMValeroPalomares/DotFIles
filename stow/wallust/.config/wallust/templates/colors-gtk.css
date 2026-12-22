@@ -1,0 +1,4 @@
+/* wallust template - colors-gtk: la paleta del fondo para las aplicaciones GTK (cristal.css) */
+@define-color c_fondo {{background}};
+@define-color c_acento {{color13}};
+@define-color c_claro {{color15}};

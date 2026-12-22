@@ -1,3 +1,4 @@
+@import url("cristal.css"); /* cristal con la paleta del fondo; quitar esta línea = como antes */
 /* Ajustes visuales solo para Thunar (no afecta a otras apps GTK) */
 
 /* Panel lateral: filas con más aire y esquinas redondeadas */

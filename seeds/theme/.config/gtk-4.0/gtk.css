@@ -1,1 +1,3 @@
-/usr/share/themes/catppuccin-mocha-mauve-standard+default/gtk-4.0/gtk.css
+/* El tema de siempre (antes, un enlace a este archivo) y encima el cristal. nwg-look vuelve a poner el enlace al aplicar un tema. */
+@import url("file:///usr/share/themes/catppuccin-mocha-mauve-standard+default/gtk-4.0/gtk.css");
+@import url("cristal.css");

@@ -1,0 +1,35 @@
+/* Cristal para las aplicaciones GTK4 y libadwaita, con la paleta de wallust. Pareja de gtk-3.0/cristal.css. */
+@import url("wallust.css");
+
+@define-color accent_bg_color alpha(@c_acento, 0.75);
+@define-color accent_color @c_claro;
+@define-color accent_fg_color white;
+
+window.background { background-color: alpha(@c_fondo, 0.74); }
+window.background > contents, window.background scrolledwindow, window.background viewport, window.background notebook,
+window.background notebook > stack, window.background listview, window.background gridview, window.background columnview,
+window.background list:not(.boxed-list), window.background stack, window.background actionbar > revealer > box,
+window.background toolbarview, window.background .view:not(:selected), window.background textview, window.background textview text {
+    background-color: transparent; background-image: none;
+}
+window.background notebook > header, window.background headerbar, window.background .top-bar, window.background .bottom-bar {
+    background-color: alpha(black, 0.16); background-image: none; box-shadow: none; }
+window.background headerbar headerbar, window.background .top-bar headerbar { background-color: transparent; }
+
+row:selected, .view:selected, gridview > child:selected, listview > row:selected { background-color: alpha(@c_acento, 0.42); color: white; }
+selection { background-color: alpha(@c_acento, 0.55); color: white; }
+window.background entry { background-color: alpha(black, 0.24); }
+entry:focus-within { outline-color: @c_acento; }
+progressbar > trough > progress, scale > trough > highlight, levelbar > trough > block.filled { background-color: @c_acento; }
+/* (los :not repetidos solo suben la prioridad: el tema pinta el tirador con un SVG malva en reglas muy concretas) */
+window.background:not(.a):not(.b) scale > trough > highlight { background-image: image(@c_acento); }
+window.background:not(.a):not(.b):not(.c) scale > trough > slider {
+    color: @c_acento; background-image: radial-gradient(circle, @c_claro 7px, transparent 8px); background-size: auto; box-shadow: none; }
+window.background:not(.a):not(.b):not(.c) scale:disabled > trough > slider { background-image: radial-gradient(circle, alpha(@c_claro, 0.4) 7px, transparent 8px); }
+switch:checked, check:checked, radio:checked { background-color: @c_acento; color: white; }
+button.suggested-action { background-color: alpha(@c_acento, 0.75); color: white; }
+notebook > header tab:checked { box-shadow: inset 0 -2px @c_acento; color: @c_claro; }
+link, button.link { color: @c_claro; }
+
+popover > contents { background-color: alpha(@c_fondo, 0.95); border: 1px solid alpha(@c_acento, 0.35); }
+popover modelbutton:hover { background-color: alpha(@c_acento, 0.42); color: white; }
