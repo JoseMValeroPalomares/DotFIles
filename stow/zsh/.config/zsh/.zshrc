@@ -271,3 +271,4 @@ y() {
 }
 export EDITOR=${EDITOR:-nano}
 alias btop='btop-discreto'     # no despierta la NVIDIA si está dormida
+alias code='en-intel code'     # Code la tenía encendida todo el rato que estaba abierto

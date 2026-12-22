@@ -1,0 +1,4 @@
+#!/bin/bash
+# Abre un programa sin que vea la NVIDIA por Vulkan: Code y Loupe la despertaban solo con mirar qué gráficas hay
+# (Code, todo el rato que estaba abierto). Dibujan en la Intel igual que antes. Uso: en-intel programa [opciones]
+exec env VK_LOADER_DRIVERS_SELECT='*intel*' "$@"

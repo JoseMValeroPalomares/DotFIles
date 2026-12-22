@@ -93,3 +93,6 @@
 - [x] tmux, kitty y zsh (detalle en `stow/zsh/.config/zsh/PROGRESS.md`), yazi, less, man-db y 7zip.
 - [x] mpv por la Intel (`gpu-next`, `vaapi`): CPU 12,2 → 3,8 %, memoria 743 → 241 MB, NVIDIA dormida (antes despierta).
 - [x] `btop-discreto`: btop despertaba la NVIDIA el 100 % del tiempo; ahora solo la enseña si ya está encendida.
+- [x] Code y Loupe despertaban la NVIDIA al enumerar Vulkan (Code, todo el rato: ~10 W): se abren con `en-intel`.
+      Medidos sin problema: Spotify, KiCad, mousepad, xarchiver, swappy, nwg-look, pavucontrol, fastfetch.
+      Los `.desktop` son copias con la ruta de `$HOME` escrita (/home/jose): cambiarla si el usuario es otro.
