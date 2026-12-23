@@ -28,7 +28,7 @@
 	<name>Check sha1sum</name>
 	<submenu></submenu>
 	<unique-id>1526633271260079-26</unique-id>
-	<command>yad --info --title=&quot;Check sha1 for %n&quot; --text=&quot;$(sha1sum %f)&quot;</command>
+	<command>yad --title=&quot;Check sha1 for &quot;%n --no-markup --button=yad-ok:0 --text=&quot;$(sha1sum %f)&quot;</command>
 	<description>Check sha1sum</description>
 	<range></range>
 	<patterns>*.iso;*.ISO</patterns>
@@ -39,7 +39,7 @@
 	<name>Check sha256sum</name>
 	<submenu></submenu>
 	<unique-id>1577688162350307-1</unique-id>
-	<command>yad --info --title=&quot;Check sha256 for %n&quot; --text=&quot;$(sha256sum %f)&quot;</command>
+	<command>yad --title=&quot;Check sha256 for &quot;%n --no-markup --button=yad-ok:0 --text=&quot;$(sha256sum %f)&quot;</command>
 	<description>Check sha256sum</description>
 	<range></range>
 	<patterns>*.iso;*.ISO</patterns>
@@ -50,7 +50,7 @@
 	<name>Check md5sum</name>
 	<submenu></submenu>
 	<unique-id>1526736788575383-2</unique-id>
-	<command>yad --info --title=&quot;Check md5 for %n&quot; --text=&quot;$(md5sum %f)&quot;</command>
+	<command>yad --title=&quot;Check md5 for &quot;%n --no-markup --button=yad-ok:0 --text=&quot;$(md5sum %f)&quot;</command>
 	<description>Check md5sum</description>
 	<range></range>
 	<patterns>*.iso;*.ISO;*.tar.gz;*.TAR.GZ;*.zip;*.ZIP</patterns>

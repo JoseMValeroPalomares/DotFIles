@@ -138,3 +138,4 @@
 - [x] RofiBeats avisa si una emisora no se puede reproducir.
 - [x] Emisoras de RofiBeats: fuera tres que ya no funcionan y directo actual de Lofi Girl.
 - [x] yazi abre los textos con nano si no hay $EDITOR (en C-a e intentaba usar vi, que no está instalado).
+- [x] Thunar: las sumas sha1/sha256/md5 vuelven a abrirse (yad no tiene --info) y el nombre del archivo ya no puede ejecutar órdenes.
