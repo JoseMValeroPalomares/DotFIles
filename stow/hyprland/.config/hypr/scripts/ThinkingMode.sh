@@ -13,7 +13,8 @@ tag="modo-pensando"
 # Al terminar, avisa a Waybar para que cambie el icono al momento (custom/modo-pensando, señal 10)
 trap 'pkill -RTMIN+10 -x waybar' EXIT
 
-pids=$(pgrep -f "systemd-inhibit --who=$tag")
+# Anclado (^): sin eso coincidía con cualquier proceso que citara este texto, y al desactivar lo mataba
+pids=$(pgrep -f "^systemd-inhibit --who=$tag")
 
 if [[ -n "$pids" ]]; then
     kill $pids
@@ -22,7 +23,7 @@ else
     setsid -f systemd-inhibit --who="$tag" --what=sleep:handle-lid-switch \
         --why="Claude Code trabajando" --mode=block sleep infinity >/dev/null 2>&1
     sleep 0.3
-    if pgrep -f "systemd-inhibit --who=$tag" >/dev/null; then
+    if pgrep -f "^systemd-inhibit --who=$tag" >/dev/null; then
         notify-send -u low -i "$icon_on" "Modo pensando" "Activado: el portátil no se suspenderá"
     else
         notify-send -u normal -i "$notif" "Modo pensando" "No se pudo activar el inhibidor"

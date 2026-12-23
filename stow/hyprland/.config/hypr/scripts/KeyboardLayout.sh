@@ -31,25 +31,19 @@ is_ignored() {
 # Function to get current layout info
 # Stores values in layout_mapping, variant_mapping and layout_index
 get_current_layout_info() {
-  local found_kb=false
+  local found_kb=false name layouts variants index
 
-  # Read from the first non-ignored layout
-  while read -r name; do
-    if ! is_ignored "$name"; then
+  # Read from the first non-ignored layout (una sola llamada a hyprctl: Waybar lo ejecuta cada segundo)
+  while IFS=$'\x1f' read -r name layouts variants index; do
+    if [[ -n "$name" ]] && ! is_ignored "$name"; then
       found_kb=true
-      local layout_mapping_str=$(hyprctl devices -j |
-        jq -r --arg name "$name" '.keyboards[] | select(.name==$name).layout')
-      IFS="," read -r -a layout_mapping <<<"$layout_mapping_str"
-
-      local variant_mapping_str=$(hyprctl devices -j |
-        jq -r --arg name "$name" '.keyboards[] | select(.name==$name).variant')
-      IFS="," read -r -a variant_mapping <<<"$variant_mapping_str"
-
-      layout_index=$(hyprctl devices -j |
-        jq -r --arg name "$name" '.keyboards[] | select(.name==$name).active_layout_index')
+      IFS="," read -r -a layout_mapping <<<"$layouts"
+      IFS="," read -r -a variant_mapping <<<"$variants"
+      layout_index=$index
       break
     fi
-  done <<< "$(get_keyboard_names)"
+  done < <(hyprctl devices -j |
+    jq -r '.keyboards[] | [.name, .layout, .variant, (.active_layout_index | tostring)] | join("\u001f")')
 
   $found_kb && return 0
   return 1

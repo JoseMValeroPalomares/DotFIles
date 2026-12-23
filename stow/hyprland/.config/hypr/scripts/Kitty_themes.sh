@@ -62,6 +62,9 @@ if [ ! -f "$rofi_theme_for_this_script" ]; then
   exit 1
 fi
 
+# Si hay otro menú de rofi abierto, se cierra (si no, rofi se niega a abrir este)
+pidof rofi >/dev/null && pkill -x rofi && sleep 0.1
+
 original_kitty_config_content_backup=$(cat "$kitty_config")
 
 mapfile -t available_theme_names < <(find "$kitty_themes_DiR" -maxdepth 1 -name "*.conf" -type f -printf "%f\n" | sed 's/\.conf$//' | sort)

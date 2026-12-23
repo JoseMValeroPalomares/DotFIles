@@ -14,7 +14,7 @@ if [[ "${1:-}" == "--colors" ]]; then
 fi
 passed_path="${1:-}"
 wallust_fixed="$HOME/.config/hypr/UserConfigs/WallustFixed" # existe = tema fijo; lo cambia WallpaperSelect.sh
-cache_dir="$(ls -d "$HOME"/.cache/awww/*/ 2>/dev/null | tail -1)"
+cache_dir="$(ls -d "$HOME"/.cache/awww/*/ 2>/dev/null | tail -1)" || true   # sin caché todavía: seguir
 rofi_link="$HOME/.config/rofi/.current_wallpaper"
 wallpaper_current="$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"
 # Caché de awww: "\0crop:center\0Lanczos3\0/home/…"; se queda con la ruta.

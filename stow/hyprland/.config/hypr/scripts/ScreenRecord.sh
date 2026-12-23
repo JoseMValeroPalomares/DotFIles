@@ -17,10 +17,10 @@ aviso() { notify-send -u low -h "$TAG" -i "$iDIR/picture.png" "$@"; }
 if pkill -INT -x wf-recorder; then exit 0; fi
 pidof -q slurp && exit 0
 
-# Ventanas a la vista, para poder elegirlas con un clic
-visibles=$(hyprctl -j monitors | jq -c '[.[]|.activeWorkspace.id, (.specialWorkspace.id|select(. != 0))]')
+# Ventanas a la vista, para poder elegirlas con un clic (por nombre: los escritorios especiales no traen id)
+visibles=$(hyprctl -j monitors | jq -c '[.[]|.activeWorkspace.name, .specialWorkspace.name|select(. != "")]')
 zona=$(hyprctl -j clients | jq -r --argjson v "$visibles" \
-    '.[]|select(.workspace.id as $w|$v|index($w))|"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp) || exit 0
+    '.[]|select(.workspace.name as $w|$v|any(. == $w))|"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp) || exit 0
 # Medidas pares: el H.264 las necesita y algunos reproductores fallan si no
 IFS=', x' read -r x y w h <<<"$zona"
 zona="$x,$y $((w / 2 * 2))x$((h / 2 * 2))"

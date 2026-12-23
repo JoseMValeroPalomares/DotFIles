@@ -20,6 +20,9 @@ require rofi
 # notify-send is optional
 have_notify() { command -v notify-send >/dev/null 2>&1; }
 
+# Si hay otro menú de rofi abierto, se cierra (si no, rofi se niega a abrir este)
+pkill -x rofi || true
+
 # Prompt for theme; guard -e on cancel
 set +e
 choice="$(wallust theme list \
