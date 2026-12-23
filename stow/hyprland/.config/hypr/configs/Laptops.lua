@@ -52,7 +52,16 @@ hl.bind("ALT + F6", hl.dsp.exec_cmd(scriptsDir .. "/ScreenShot.sh --active"), { 
 -- screenshot (active window only)
 
 
+-- Si TouchPad.sh lo ha apagado en esta sesión, una recarga de la configuración no debe volver a encenderlo
+local function touchpad_enabled()
+    local f = io.open((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/touchpad.status", "r")
+    if not f then return true end
+    local status = f:read("a")
+    f:close()
+    return status ~= "false"
+end
+
 hl.device({
     name = Touchpad_Device,
-    enabled = true,
+    enabled = touchpad_enabled(),
 })

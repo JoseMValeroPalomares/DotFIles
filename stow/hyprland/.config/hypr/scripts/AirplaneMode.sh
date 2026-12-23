@@ -3,7 +3,9 @@
 # Al desactivarlo, cada uno vuelve a como estaba (si el Bluetooth estaba apagado, sigue apagado).
 
 notif="$HOME/.config/swaync/icons/airplane.png"
-state="${XDG_RUNTIME_DIR:-/tmp}/airplane-mode"   # tipos que estaban activos antes de activarlo
+# Tipos que estaban activos antes de activarlo. Sobrevive al reinicio, igual que el bloqueo (systemd-rfkill lo restaura)
+state="${XDG_STATE_HOME:-$HOME/.local/state}/airplane-mode"
+mkdir -p "${state%/*}"
 
 notify() { notify-send -e -u low -h string:x-canonical-private-synchronous:airplane -i "$notif" "Modo avión" "$1"; }
 

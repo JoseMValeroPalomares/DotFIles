@@ -126,3 +126,4 @@
 - [x] Mismos arreglos que en `~/.config`: órdenes de Waybar con sintaxis Lua, sensor de temperatura por nombre y ocho guiones de Hyprland.
 - [x] Al día con el sistema: `notifyd.py` (avisos de canción con carátula) y sus tests, `MediaCtrl.sh` y `ThinkingMode.sh`.
 - [x] Vista general (Super+A): al cancelar, el foco vuelve a la ventana de antes; se iba a la que hubiera bajo el ratón, o a ninguna.
+- [x] Bloqueo sin hypridle, modo avión que sobrevive al reinicio y touchpad que sigue apagado tras una recarga.
