@@ -1,0 +1,9 @@
+/* Cambiar de ventana (SUPER+CTRL+S): una columna, que los títulos son largos */
+@import "~/.config/rofi/themes/Panel.rasi"
+
+window               { width: 820px; }
+textbox-prompt-colon { str: "󰖲"; }
+entry                { placeholder: "Ir a la ventana…"; }
+listview             { lines: 8; fixed-height: false; }
+configuration        { window-format: "{t}   <span alpha='60%' size='small'>{c}</span>"; }
+element-text         { markup: true; }

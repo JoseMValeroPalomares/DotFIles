@@ -112,3 +112,11 @@
 - [x] Tarjetas al pasar el ratón por los módulos, con el estilo del panel de Super+I (`stow/waybar/.config/waybar/tarjetas`).
       `post_waybar` compila el puente y escribe `rutas.json` con el `$HOME` de cada equipo.
 - [x] La captura del README no lleva agenda, red ni música: el repo es público.
+
+## 2026-12-23 — menús con el estilo del panel de Super+I
+
+- [x] Rofi: tema común `themes/Panel.rasi` y un archivo corto por menú; `wallust/colors-rofi.rasi` da los degradados ya
+      hechos (rofi no admite variables dentro de `linear-gradient`). wlogout no se toca.
+- [x] Botón «Atrás» en los submenús (`scripts/rofi_atras.sh`): RofiBeats, Ajustes rápidos y los menús que abre.
+- [x] SwayNC con el mismo estilo y más transparente. Super+I abre el panel del fondo animado.
+- [x] Las capturas de rofi y swaync son montajes con contenido de ejemplo: el repo es público.

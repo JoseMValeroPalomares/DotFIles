@@ -44,6 +44,9 @@ color13: #698AAC;
 color14: #759BC0;
 color15: #B2C5D7;
 
-
+/* Panel.rasi: lo elegido, el botón principal, el borde de lo elegido y el filo de la ventana */
+puesto: linear-gradient(to bottom, #3E5064, #344253);
+principal: linear-gradient(to bottom, #C1D0DF, #B2C5D7);
+puesto-borde: #B2C5D799;
+filo: #698AACBF;
 }
-

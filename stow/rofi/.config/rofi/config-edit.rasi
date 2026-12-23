@@ -1,54 +1,16 @@
-/* Rofi: menú de edición */
+/* Modo juego y ahorro (SUPER+ALT+G, scripts/GameMode.sh): cuatro tarjetas. Las filas «active» son las de juego (ámbar)
+   y las «urgent», las de ahorro (verde) */
+@import "~/.config/rofi/themes/Panel.rasi"
 
-@import "~/.config/rofi/config.rasi"  
-
-/* ---- Mainbox ---- */
-mainbox {
-  children:
-    [ "inputbar", "message", "listview"];
-}
-
-
-/* ---- Configuration ---- */ 
-configuration {
-  modi: "drun";
-}
-
-/* ---- Window ---- */
-window {
-   width: 70%;
-   height: inherit;
-}
-
-
-/* ---- Listview ---- */
-listview {
-  columns: 3;
-  lines: 6;
-  fixed-height: false;
-  scrollbar: true;
-  spacing: 6px;
-  cycle: true;
-}
-
-/* ---- Entry input ---- */
-entry {
-  expand: true;
-  placeholder: " 🎮  Modo juego / ahorro";
-  horizontal-align: 0.5;
-}
-
-
-/* ---- Elements ---- */
-element {
-  orientation: horizontal;
-}
-
-element-icon {
-  size: 0%;
-}
-element-text {
-  horizontal-align: 0.0;
-  margin: 0px;
-  padding: 0px;
-}
+window       { width: 720px; }
+mainbox      { children: [ "message", "listview" ]; }
+textbox      { font: "Adwaita Sans Bold 13"; text-color: @texto; }
+listview     { columns: 4; lines: 1; flow: horizontal; spacing: 12px; scrollbar: false; }
+element      { padding: 18px 6px 14px 6px; border: 2px; border-radius: 14px; }
+element normal.active, element alternate.active, element selected.active {
+    background-image: linear-gradient(to bottom, #8E3B1C, #AD5B26); text-color: #FFFFFF; }
+element normal.urgent, element alternate.urgent, element selected.urgent {
+    background-image: linear-gradient(to bottom, #235048, #3B7364); text-color: #FFFFFF; }
+element selected.active, element selected.urgent { border-color: @color15; }
+element-icon { enabled: false; }
+element-text { horizontal-align: 0.5; markup: true; }

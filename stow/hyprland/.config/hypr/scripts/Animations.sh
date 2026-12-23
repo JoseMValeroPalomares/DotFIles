@@ -15,6 +15,8 @@ state_file="$HOME/.config/hypr/UserConfigs/AnimationPreset"
 rofi_theme="$HOME/.config/rofi/config-Animations.rasi"
 default="macOS"
 mark="● "
+source "$HOME/.config/hypr/scripts/rofi_atras.sh"
+atras_solo_si_hay_menu_antes
 
 current=$(head -n1 "$state_file" 2>/dev/null)
 current=${current:-$default}
@@ -35,7 +37,8 @@ animations_list=$(
 )
 
 msg="Activo: $current  ·  Se aplica al momento y se recuerda"
-chosen=$(echo "$animations_list" | rofi -i -dmenu -config "$rofi_theme" -mesg "$msg")
+chosen=$(echo "$animations_list" | rofi -i -dmenu -config "$rofi_theme" -mesg "$msg" "${ATRAS[@]}")
+(( $? == ATRAS_COD )) && exit $ATRAS_COD
 chosen=${chosen#"$mark"}
 
 [[ -z "$chosen" ]] && exit 0

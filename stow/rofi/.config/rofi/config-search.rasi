@@ -1,24 +1,10 @@
-/* Rofi Config for Google Search) */
+/* Buscar en la web (SUPER+SHIFT+O): solo se escribe, así que solo está el hueco, arriba */
+@import "~/.config/rofi/themes/Panel.rasi"
 
-@import "~/.config/rofi/config.rasi"  
-
-/* ---- Window ---- */
-window {
-	width: 40%;
-	//orientation: horizontal;
-	height: inherit;
-    y-offset: 10px;
-    location: north;
-    children: [ "entry", "message" ];
-    border: 2px;
-    border-color: white/25%;
-}
-
-/* ---- Entry ---- */ 
-entry {
-	expand: true;
-	placeholder: " 🔎 Buscar en la web";
-	horizontal-align: 0.5;
-	padding: 15px;
-	border-radius: inherit;
-}
+window               { width: 680px; location: north; anchor: north; y-offset: 90px; }
+mainbox              { children: [ "inputbar", "message" ]; }
+inputbar             { padding: 14px 16px; }
+textbox-prompt-colon { str: "󰖟"; }
+textbox-prompt-colon { font: "JetBrainsMono Nerd Font Propo 16"; }
+entry                { font: "Adwaita Sans 14"; }
+entry                { placeholder: "Buscar en la web"; }

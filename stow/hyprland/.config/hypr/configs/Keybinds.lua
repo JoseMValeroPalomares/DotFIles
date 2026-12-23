@@ -37,7 +37,7 @@ hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd(scriptsDir .. "/Refresh.sh"), {
 hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd(scriptsDir .. "/RofiEmoji.sh"), { description = "emoji menu" })
 hl.bind("SUPER + S", hl.dsp.exec_cmd("~/.local/bin/screenshot-ocr"), { description = "screenshot to text (OCR)" })
 
-hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"), { description = "window switcher" })
+hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("pkill -x rofi || rofi -show window -config ~/.config/rofi/config-window.rasi"), { description = "window switcher" })
 
 hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd(scriptsDir .. "/ChangeBlur.sh"), { description = "toggle blur" })
 

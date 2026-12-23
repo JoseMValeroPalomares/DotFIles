@@ -3,6 +3,7 @@
 ![SwayNC](../../docs/capturas/swaync.png)
 
 Centro de notificaciones arriba a la derecha (420 px), con tema propio basado en tokens de wallust.
+Es translúcido: la opacidad del panel es el `alpha` de `surface`, al principio de `style.css`.
 
 ## Qué incluye
 

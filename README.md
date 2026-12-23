@@ -164,6 +164,7 @@ Ningún componente falla si falta otro; como mucho, algo deja de responder:
 - Sin `lock`, Ctrl+Alt+L no hace nada. Sin `wlogout`, Super+L tampoco.
 - Waybar llama a scripts de `~/.config/hypr/scripts`: sin `hyprland`, esos módulos no responden.
 - Los módulos de agenda y captura rápida usan `~/Projects/panel-maestro`. Si no existe, no hacen nada.
+- Super+I abre el panel del fondo animado, que está en `~/Projects/outer-wallpaper`. Si no existe, no hace nada.
 - Sin `wallust`, las configs usan los colores guardados en `seeds/` (los del último fondo).
 - Si faltan los wallpapers, los scripts de fondos avisan de que la carpeta está vacía.
 

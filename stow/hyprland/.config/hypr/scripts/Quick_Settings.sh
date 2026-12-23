@@ -88,7 +88,7 @@ for i in "${!entries[@]}"; do
   fi
 done
 
-sel=$(rows | rofi -dmenu -i -markup-rows -no-custom -format i -p "" -selected-row 1 \
+sel=$(rows | rofi -dmenu -i -markup-rows -no-custom -format i -p "" -selected-row "${QS_FILA:-1}" \
   -mesg "<b>Ajustes rápidos</b>  ·  Escribe para filtrar  ·  Esc para cerrar" \
   -config "$scriptsDir/QuickSettings.rasi")
 [[ -z "$sel" ]] && exit 0
@@ -106,7 +106,10 @@ case "$action" in
     $term -e $edit "$file"
     ;;
   run:*)
+    # Los menús que se abren desde aquí llevan «Atrás» (rofi_atras.sh): si se pulsa, este otra vez, en la misma fila
+    export ROFI_ATRAS=1
     eval "${action#run:}"
+    (( $? == 28 )) && QS_FILA=$sel exec "$0"
     ;;
   app:*)
     app=${action#app:}

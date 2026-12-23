@@ -1,46 +1,8 @@
-/* Main Config (waybar style) */
+/* Estilo de la barra (SUPER+CTRL+B) */
+@import "~/.config/rofi/themes/Panel.rasi"
 
-@import "~/.config/rofi/config.rasi" 
-
-/* ---- Mainbox ---- */
-mainbox {
-  children: [ "inputbar", "message", "listview"];
-}
-
-/* ---- Configuration ---- */
-configuration {
-  modi: "drun";
-}
-
-/* ---- Window ---- */
-window {
-  width: inherit;
-  height: inherit;
-}
-
-/* ---- Entry ---- */ 
-entry {
-  expand: true;
-  placeholder: " 🖼️  Buscar / elegir estilo de Waybar";
-}
-
-/* ---- Listview ---- */
-listview {
-  columns: 2;
-  lines: 7;
-  fixed-height: false;
-  margin: 10px;
-  scrollbar: true;
-  spacing: 6px;
-  cycle: true;
-}
-
-/* ---- Elements ---- */
-element-icon {
-  size: 0%;
-}
-element-text {
-  horizontal-align: 0.0;
-  margin: 0px;
-  padding: 0px;
-}
+window               { width: 760px; }
+textbox-prompt-colon { str: "󰏘"; }
+entry                { placeholder: "Buscar un estilo de la barra"; }
+listview             { columns: 2; lines: 9; fixed-height: false; }
+element-icon         { enabled: false; }

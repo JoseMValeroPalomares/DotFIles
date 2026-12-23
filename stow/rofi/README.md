@@ -6,9 +6,10 @@ Lanzador y todos los menús del escritorio (calculadora, emojis, portapapeles, f
 
 ## Qué incluye
 
-- `config.rasi`: tema global (`themes/style-8.rasi`) + colores de wallust.
-- `config-*.rasi`: un archivo por menú.
-- `themes/`: 12 temas; `online_music.list`: emisoras del menú de música.
+- `themes/Panel.rasi`: el tema común de todos los menús, con los colores de wallust. Cambia aquí el aspecto general.
+- `config.rasi`: el lanzador; `config-*.rasi`: un archivo corto por menú, solo con lo que tiene de distinto.
+- Los submenús llevan botón «Atrás» (también Esc y Alt+←): `scripts/rofi_atras.sh`, en el componente `hyprland`.
+- `themes/`: además, los temas anteriores; `online_music.list`: emisoras del menú de música.
 
 ## Atajos
 
@@ -17,6 +18,7 @@ Lanzador y todos los menús del escritorio (calculadora, emojis, portapapeles, f
 - Super+V: portapapeles
 - Super+U: fondos
 - Super+C: calculadora
+- Super+Ctrl+S: ventanas abiertas
 
 ## Instalar solo esto
 

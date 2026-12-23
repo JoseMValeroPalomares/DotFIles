@@ -83,6 +83,9 @@ if [ -n "$current_active_theme_name" ]; then
   done
 fi
 
+source "$HOME/.config/hypr/scripts/rofi_atras.sh"
+atras_solo_si_hay_menu_antes
+
 while true; do
   theme_to_preview_now="${available_theme_names[$current_selection_index]}"
 
@@ -106,6 +109,7 @@ while true; do
       -mesg "Viendo: ${theme_to_preview_now} · Intro: probar · Ctrl+S: aplicar y salir · Esc: cancelar" \
       -config "$rofi_theme_for_this_script" \
       -selected-row "$current_selection_index" \
+      "${ATRAS[@]}" \
       -kb-custom-1 "Control+s") # MODIFIED HERE: Changed to Control+s for custom action 1
 
   rofi_exit_code=$?
@@ -116,6 +120,10 @@ while true; do
     else
       :
     fi
+  elif [ $rofi_exit_code -eq "$ATRAS_COD" ]; then # «Atrás»: el tema de antes y al menú anterior
+    echo "$original_kitty_config_content_backup" >"$kitty_config"
+    for pid_kitty in $(pidof kitty); do if [ -n "$pid_kitty" ]; then kill -SIGUSR1 "$pid_kitty"; fi; done
+    exit "$ATRAS_COD"
   elif [ $rofi_exit_code -eq 1 ]; then
     notify_user "$iDIR/note.png" "Tema de kitty" "Cancelado: se mantiene el tema anterior"
     echo "$original_kitty_config_content_backup" >"$kitty_config"

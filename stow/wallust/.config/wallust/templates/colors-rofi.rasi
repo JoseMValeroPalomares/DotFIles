@@ -44,6 +44,12 @@ color13: {{color13}};
 color14: {{color14}};
 color15: {{color15}};
 
+/* Panel.rasi: lo elegido, el botón principal, el borde de lo elegido y el filo de la ventana (rofi no mezcla colores: aquí hechos) */
+puesto: linear-gradient(to bottom, {{color13 | darken(0.05) | blend("#1A1E26")}}, {{color13 | darken(0.2) | blend("#14171E")}});
+principal: linear-gradient(to bottom, {{color15 | lighten(0.1)}}, {{color15}});
+puesto-borde: {{color15}}99;
+filo: {{color13}}BF;
+
 
 }
 

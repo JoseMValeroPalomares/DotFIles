@@ -1,20 +1,7 @@
-/* Fondos (SUPER+U) → Shift+Intro: «¿te quedas con este fondo?». Abajo y compacto para que se vea el fondo */
-/* de prueba. Mismo estilo que el menú de RofiBeats (opaco, selección clara).                               */
-
+/* Fondos (SUPER+U) → Shift+Intro: «¿te quedas con este?». Abajo y bajo, para que se vea el fondo de prueba */
 @import "~/.config/rofi/config-rofi-Beats-menu.rasi"
 
-window {
-  width:    420px;
-  location: south;
-  anchor:   south;
-  y-offset: -90px;
-}
-
-/* Sin barra de búsqueda: solo el mensaje y las cuatro opciones */
-mainbox {
-  children: [ "message", "listview" ];
-}
-
-listview {
-  lines: 4;
-}
+window   { width: 520px; location: south; anchor: south; y-offset: -90px; }
+mainbox  { children: [ "message", "listview" ]; }
+listview { columns: 2; lines: 2; flow: horizontal; spacing: 8px; }
+element  { border-color: #FFFFFF12; background-image: linear-gradient(to bottom, #232833, #1A1E26); }

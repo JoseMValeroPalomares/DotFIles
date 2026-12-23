@@ -64,6 +64,10 @@ hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/panel
 -- Agenda del Panel (rofi; Super+Ctrl+K ya es «Move left into group»)
 hl.bind(mainMod .. " + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/panel-maestro/scripts/desktop/panel_agenda.py --menu"), { description = "panel agenda" })
 
+-- Panel del fondo «Párate a mirar» (la misma tecla lo cierra). SUPER+I era «add master» en configs/Keybinds.lua
+hl.unbind(mainMod .. " + I")
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/outer-wallpaper/bin/outer-mando"), { description = "live wallpaper panel" })
+
 -- Modo pensando: no suspender mientras Claude Code trabaja (C de Claude; vuelve a pulsar para quitarlo)
 hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd(scriptsDir .. "/ThinkingMode.sh"), { description = "thinking mode (no suspend)" })
 

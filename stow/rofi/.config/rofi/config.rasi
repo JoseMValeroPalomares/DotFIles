@@ -1,1 +1,7 @@
-@theme "~/.config/rofi/themes/style-8.rasi"
+@theme "~/.config/rofi/themes/Panel.rasi"
+
+/* El lanzador (SUPER+D): aplicaciones, archivos, ventanas y órdenes */
+window   { width: 760px; }
+mainbox  { children: [ "inputbar", "mode-switcher", "message", "listview" ]; }
+entry    { placeholder: "Buscar o escribir una orden"; }
+listview { columns: 2; lines: 7; spacing: 4px; }

@@ -39,12 +39,19 @@ if pidof rofi >/dev/null; then
     exit 0
 fi
 
-choice=$(printf '%s\n' \
-    "🎮  Juego · 144 Hz" \
-    "🎮  Juego · 60 Hz" \
-    "🔋  Ahorro de energía · 60 Hz" \
-    "🔋  Ahorro de energía · 144 Hz" |
-    rofi -i -dmenu -config "$rofi_theme" -mesg "Modo de rendimiento")
+source "$HOME/.config/hypr/scripts/rofi_atras.sh"
+atras_solo_si_hay_menu_antes
+
+# Cuatro tarjetas (config-edit.rasi): el icono grande y debajo el modo. -a y -u solo dan el color: juego y ahorro
+tarjeta() { printf '<span font="JetBrainsMono Nerd Font Propo 26">%s</span>\n%s' "$1" "$2"; }
+choice=$({
+    tarjeta "󰊴" "Juego · 144 Hz";  printf '\1'
+    tarjeta "󰊴" "Juego · 60 Hz";   printf '\1'
+    tarjeta "󰌪" "Ahorro · 60 Hz";  printf '\1'
+    tarjeta "󰌪" "Ahorro · 144 Hz"
+} | rofi -i -dmenu -sep '\x01' -eh 4 -markup-rows -a 0,1 -u 2,3 -config "$rofi_theme" -mesg "Modo de rendimiento" \
+    "${ATRAS_SIN_BUSCADOR[@]}")
+(( $? == ATRAS_COD )) && exit $ATRAS_COD
 
 case "$choice" in
     *"Juego · 144"*)  mode=game;  hz=144; profile=performance ;;

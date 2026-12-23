@@ -6,6 +6,7 @@ iDIR="$HOME/.config/swaync/icons"
 rofi_theme="$HOME/.config/rofi/config-rofi-Beats.rasi"            # listas
 rofi_theme_menu="$HOME/.config/rofi/config-rofi-Beats-menu.rasi"  # menú principal
 music_list="$HOME/.config/rofi/online_music.list"   # una emisora por línea: "Nombre|URL"
+source "$HOME/.config/hypr/scripts/rofi_atras.sh"   # «Atrás» en los submenús
 now_file="${XDG_RUNTIME_DIR:-/tmp}/rofibeats-now"   # qué está sonando (para el menú)
 
 # El mpv de RofiBeats lleva este título: así «Detener» solo para su música, no otros vídeos con mpv
@@ -47,14 +48,18 @@ play() {
     [[ "$(cat "$now_file" 2>/dev/null)" == "$name" ]] && ! music_playing && rm -f "$now_file"
 }
 
-# pick <tema> <ayuda> [mensaje]: filas con marcado por stdin → número de fila elegida
+# pick <tema> <ayuda> [opciones de rofi…]: filas con marcado por stdin → número de fila elegida
 pick() {
-    rofi -dmenu -i -markup-rows -no-custom -format i -config "$1" \
-        -theme-str "entry { placeholder: \"$2\"; }" ${3:+-mesg "$3"}
+    rofi -dmenu -i -markup-rows -no-custom -format i -config "$1" -theme-str "entry { placeholder: \"$2\"; }" "${@:3}"
 }
 
-# ask <ayuda>: pide un texto
-ask() { rofi -dmenu -lines 0 -config "$rofi_theme_menu" -theme-str "entry { placeholder: \"$1\"; }" < /dev/null; }
+# ask <ayuda> [texto inicial]: pide un texto
+ask() {
+    rofi -dmenu -lines 0 -config "$rofi_theme_menu" -theme-str "entry { placeholder: \"$1\"; }" ${2:+-filter "$2"} \
+        "${ATRAS[@]}" < /dev/null
+}
+
+# Los submenús devuelven $ATRAS_COD si se ha pedido volver
 
 # --- Emisoras: "FM - Easy Rock 96.3 📻🎶" → icono de radio + "Easy Rock 96.3" + «FM» pequeño ---
 mapfile -t stations < <(grep -v '^[[:space:]]*$' "$music_list" | sort)
@@ -88,10 +93,12 @@ play_online_music() {
         return 0
     fi
     local row line
-    row=$(station_rows | pick "$rofi_theme" "Elegir emisora")
+    row=$(station_rows | pick "$rofi_theme" "Elegir emisora" "${ATRAS[@]}")
+    (( $? == ATRAS_COD )) && return $ATRAS_COD
     [[ "$row" =~ ^[0-9]+$ ]] || return 0
     line="${stations[row]}"
     play "${names[row]}" --shuffle "${line#*|}"
+    return 0
 }
 
 # --- Música local ---
@@ -103,32 +110,48 @@ play_local_music() {
     row=$(for f in "${files[@]}"; do
         rel="${f#"$mDIR"}"; name="${rel##*/}"
         printf '%s   %s%s\n' "$I_NOTE" "$(escape "${name%.*}")" "$([[ "$rel" == */* ]] && dim "${rel%/*}")"
-    done | pick "$rofi_theme" "Elegir canción")
+    done | pick "$rofi_theme" "Elegir canción" "${ATRAS[@]}")
+    (( $? == ATRAS_COD )) && return $ATRAS_COD
     [[ "$row" =~ ^[0-9]+$ ]] || return 0
     name="${files[row]##*/}"
     play "${name%.*}" --playlist-start="$row" --loop-playlist "${files[@]}"
+    return 0
 }
 
 # --- Gestión de emisoras ---
 manage_music() {
     local row name url line
-    row=$(printf '%s\n' "$I_PLUS   Añadir emisora" "$I_DEL   Quitar emisora" | pick "$rofi_theme_menu" "Gestionar emisoras")
-    case "$row" in
-        0)
-            name=$(ask "Nombre de la emisora"); [[ -n "$name" ]] || return
-            url=$(ask "URL (stream o YouTube)"); [[ -n "$url" ]] || return
-            printf '%s|%s\n' "${name//|/-}" "$url" >> "$music_list"
-            notification "Emisora añadida" "$(escape "$name")"
-            ;;
-        1)
-            row=$(station_rows | pick "$rofi_theme" "Emisora que quitar")
-            [[ "$row" =~ ^[0-9]+$ ]] || return
-            line="${stations[row]}"
-            # Línea exacta (antes quitar «Lofi» quitaba también «Lofi Girl»)
-            awk -v l="$line" '$0 != l' "$music_list" > "$music_list.tmp" && mv -f "$music_list.tmp" "$music_list"
-            notification "Emisora quitada" "$(escape "${line%%|*}")"
-            ;;
-    esac
+    while true; do
+        row=$(printf '%s\n' "$I_PLUS   Añadir emisora" "$I_DEL   Quitar emisora" |
+            pick "$rofi_theme_menu" "Gestionar emisoras" "${ATRAS[@]}")
+        (( $? == ATRAS_COD )) && return $ATRAS_COD
+        case "$row" in
+            0)
+                name=""
+                while true; do
+                    name=$(ask "Nombre de la emisora" "$name")
+                    (( $? == ATRAS_COD )) && continue 2
+                    [[ -n "$name" ]] || return 0
+                    url=$(ask "URL (stream o YouTube)")
+                    (( $? == ATRAS_COD )) && continue   # vuelve al nombre, ya escrito
+                    [[ -n "$url" ]] || return 0
+                    break
+                done
+                printf '%s|%s\n' "${name//|/-}" "$url" >> "$music_list"
+                notification "Emisora añadida" "$(escape "$name")"
+                ;;
+            1)
+                row=$(station_rows | pick "$rofi_theme" "Emisora que quitar" "${ATRAS[@]}")
+                (( $? == ATRAS_COD )) && continue
+                [[ "$row" =~ ^[0-9]+$ ]] || return 0
+                line="${stations[row]}"
+                # Línea exacta (antes quitar «Lofi» quitaba también «Lofi Girl»)
+                awk -v l="$line" '$0 != l' "$music_list" > "$music_list.tmp" && mv -f "$music_list.tmp" "$music_list"
+                notification "Emisora quitada" "$(escape "${line%%|*}")"
+                ;;
+        esac
+        return 0
+    done
 }
 
 # --- Menú principal: solo las opciones que tienen sentido ahora ---
@@ -150,13 +173,17 @@ else
     status="Nada sonando"
 fi
 
-row=$(printf '%s\n' "${labels[@]}" | pick "$rofi_theme_menu" "RofiBeats" "$status")
-[[ "$row" =~ ^[0-9]+$ ]] || exit 0
+row=0
+while true; do
+    row=$(printf '%s\n' "${labels[@]}" | pick "$rofi_theme_menu" "RofiBeats" -mesg "$status" -selected-row "$row")
+    [[ "$row" =~ ^[0-9]+$ ]] || exit 0
 
-case "${actions[row]}" in
-    online)  play_online_music ;;
-    local)   play_local_music ;;
-    shuffle) play "Música local en aleatorio" --shuffle --loop-playlist "$mDIR" ;;
-    stop)    stop_music ;;
-    manage)  manage_music ;;
-esac
+    case "${actions[row]}" in
+        online)  play_online_music ;;
+        local)   play_local_music ;;
+        shuffle) play "Música local en aleatorio" --shuffle --loop-playlist "$mDIR"; exit ;;
+        stop)    stop_music; exit ;;
+        manage)  manage_music ;;
+    esac
+    (( $? == ATRAS_COD )) || exit 0   # «Atrás»: otra vez el menú principal, en la misma fila
+done

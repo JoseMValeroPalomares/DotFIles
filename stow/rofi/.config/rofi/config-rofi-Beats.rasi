@@ -1,22 +1,7 @@
-/* RofiBeats: listas de emisoras, canciones y gestión. Hereda el menú principal y solo cambia el tamaño */
-
+/* RofiBeats: emisoras, canciones y gestión */
 @import "~/.config/rofi/config-rofi-Beats-menu.rasi"
 
-window {
-  width: 620px;
-}
-
-entry {
-  placeholder: "Buscar";
-}
-
-listview {
-  lines:        10;
-  fixed-height: true;
-  scrollbar:    true;
-}
-
-scrollbar {
-  handle-color: @color13;
-  handle-width: 4px;
-}
+window   { width: 620px; }
+entry    { placeholder: "Buscar"; }
+listview { lines: 10; fixed-height: true; scrollbar: true; }
+element  { padding: 9px 14px; }

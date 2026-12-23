@@ -18,8 +18,13 @@ if [[ -z "$rows" ]]; then
   exit 1
 fi
 
+source "$HOME/.config/hypr/scripts/rofi_atras.sh"
+atras_solo_si_hay_menu_antes
+cerrar=cerrar; [[ -n "$ROFI_ATRAS" ]] && cerrar=volver
 count=$(printf '%s\n' "$rows" | wc -l)
-msg="<b>$count atajos</b>  ·  Escribe para filtrar (p. ej. «captura», «SHIFT», «ventana»)  ·  Esc para cerrar"
+msg="<b>$count atajos</b>  ·  Escribe para filtrar (p. ej. «captura», «SHIFT», «ventana»)  ·  Esc para $cerrar"
 
 printf '%s\n' "$rows" | rofi -dmenu -i -markup-rows -no-custom \
-  -p "" -mesg "$msg" -config "$scripts_dir/KeyBinds.rasi" > /dev/null
+  -p "" -mesg "$msg" -config "$scripts_dir/KeyBinds.rasi" "${ATRAS[@]}" > /dev/null
+(( $? == ATRAS_COD )) && exit $ATRAS_COD
+exit 0
