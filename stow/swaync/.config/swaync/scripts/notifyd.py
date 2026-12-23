@@ -2,11 +2,12 @@
 """notifyd: convierte eventos del sistema en notificaciones de swaync.
 
 Vigila batería, Bluetooth, USB, red, descargas, actualizaciones, reinicio pendiente,
-disco, temperatura y servicios caídos. Corre como servicio de usuario (notifyd.service).
+disco, temperatura, servicios caídos y cambios de canción en Spotify (MPRIS). Corre como servicio de usuario (notifyd.service).
 
     notifyd.py          demonio
     notifyd.py --demo   manda un ejemplo de cada aviso, por los mismos caminos que el demonio
 """
+import hashlib
 import json
 import os
 import shlex
@@ -21,6 +22,7 @@ gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
 
 ICONS = Path.home() / ".config/swaync/icons"
+COVERS = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "notifyd/covers"
 STATE_FILE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "notifyd.json"
 
 BATTERY_LEVELS = (5, 10, 20)     # % en los que avisa al descargarse
@@ -36,6 +38,10 @@ UPDATE_DELAY = 180               # s tras arrancar, con la red ya levantada
 BT_SETTLE = 2                    # s para que el dispositivo publique su batería
 NET_DEBOUNCE_UP = 2              # s antes de avisar de conexión
 NET_DEBOUNCE_DOWN = 10           # s antes de avisar de corte: un cambio de red o suspender no cuenta
+MEDIA_PLAYERS = ("spotify",)     # reproductores MPRIS que avisan de canción nueva (no el navegador: YouTube molesta)
+MEDIA_SETTLE = 400               # ms: Spotify publica la pista nueva en varios pasos
+COVER_TIMEOUT = 4                # s máximos descargando una carátula; si no, sale el icono de música
+COVER_KEEP = 200                 # carátulas en caché
 DEMO_LINGER = 7                  # s que se ven los avisos de --demo antes de retirarlos
 
 UPOWER_STATE_CHARGING, UPOWER_STATE_DISCHARGING, UPOWER_STATE_FULL = 1, 2, 4
@@ -105,6 +111,35 @@ def new_items(current, known):
     return sorted(set(current) - set(known))
 
 
+def track_key(metadata):
+    """(título, artistas) del Metadata de MPRIS, o None mientras el reproductor aún no publica el título."""
+    title = str(metadata.get("xesam:title") or "").strip()
+    artists = metadata.get("xesam:artist") or []
+    if isinstance(artists, str):
+        artists = [artists]
+    artist = ", ".join(a.strip() for a in artists if a and a.strip())
+    return (title, artist) if title else None
+
+
+def cover_source(art_url):
+    """De mpris:artUrl a ("file", ruta) o ("http", url), o None si no hay carátula utilizable.
+    De Spotify se pide la versión de 300 px: la de 640 px no hace falta para un icono."""
+    art_url = str(art_url or "").strip()
+    if art_url.startswith("file://"):
+        try:
+            return "file", GLib.filename_from_uri(art_url)[0]
+        except GLib.Error:
+            return None
+    if art_url.startswith(("https://", "http://")):
+        return "http", art_url.replace("/image/ab67616d0000b273", "/image/ab67616d00001e02")
+    return None
+
+
+def escape_markup(text):
+    """swaync interpreta marcado: & < > de títulos y artistas, escapados."""
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 # ── Utilidades ───────────────────────────────────────────────────────────────
 class State:
     """Lo avisado se recuerda entre reinicios para no repetirlo."""
@@ -168,10 +203,12 @@ class Notifier:
                              "/org/freedesktop/Notifications", None, Gio.DBusSignalFlags.NONE, self._closed)
 
     def send(self, app, summary, body="", icon="bell", urgency=NORMAL, key=None, actions=None,
-             value=None, transient=False):
-        """actions: [(id, etiqueta, callback), ...]. key: sustituye al aviso anterior con la misma clave."""
+             value=None, transient=False, image=None):
+        """actions: [(id, etiqueta, callback), ...]. key: sustituye al aviso anterior con la misma clave.
+        image: ruta de una imagen propia (p. ej. una carátula) en lugar del icono."""
+        image_uri = Gio.File.new_for_path(str(image)).get_uri() if image else f"file://{ICONS / icon}.png"
         hints = {"urgency": GLib.Variant("y", urgency),
-                 "image-path": GLib.Variant("s", f"file://{ICONS / icon}.png")}
+                 "image-path": GLib.Variant("s", image_uri)}
         if key:
             hints["x-canonical-private-synchronous"] = GLib.Variant("s", key)
         if value is not None:
@@ -294,6 +331,12 @@ class Messages:
     def reboot_needed(self, release):
         self.send("Sistema", "Reinicio pendiente", f"El kernel {release} ya no está instalado: algunos módulos pueden fallar",
                   icon="restart", key="notifyd-kernel")
+
+    def now_playing(self, title, artist, cover=None):
+        # Misma clave que MediaCtrl.sh: los avisos de música se sustituyen entre sí en vez de apilarse
+        body = escape_markup(title) + (f" · {escape_markup(artist)}" if artist else "")
+        self.send("Música", "Reproduciendo", body, icon="music", urgency=Notifier.LOW, key="media", transient=True,
+                  image=cover)
 
     def service_failed(self, unit, scope):
         scope_flag = "--user " if scope == "user" else ""
@@ -519,6 +562,90 @@ class Downloads:
                 pass
 
 
+class Media:
+    """Avisa cuando cambia lo que suena en los reproductores de MEDIA_PLAYERS (Spotify), también cuando
+    una canción acaba y empieza la siguiente sin tocar nada. El navegador y el resto se ignoran."""
+    PATH = "/org/mpris/MediaPlayer2"
+    PLAYER = "org.mpris.MediaPlayer2.Player"
+
+    def __init__(self, say, bus):
+        self.say, self.bus = say, bus
+        self.last = None          # (título, artistas) del último aviso: pausar y reanudar no repite
+        self.timer = None
+        bus.signal_subscribe(None, "org.freedesktop.DBus.Properties", "PropertiesChanged", self.PATH, self.PLAYER,
+                             Gio.DBusSignalFlags.NONE, self._changed)
+
+    def _changed(self, _bus, _sender, _path, _iface, _signal, params):
+        _iface_name, changed, _invalidated = params.unpack()
+        if "Metadata" not in changed and "PlaybackStatus" not in changed:
+            return
+        if self.timer:
+            GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add(MEDIA_SETTLE, self._settle)
+
+    def _settle(self):
+        # Se pregunta por nombre solo a los reproductores elegidos, venga de quien venga la señal (Zen, playerctld...),
+        # y se relee el estado completo: las señales sueltas pueden traer metadatos a medias
+        self.timer = None
+        for name in MEDIA_PLAYERS:
+            self.bus.call(f"org.mpris.MediaPlayer2.{name}", self.PATH, "org.freedesktop.DBus.Properties", "GetAll",
+                          GLib.Variant("(s)", (self.PLAYER,)), GLib.VariantType("(a{sv})"),
+                          Gio.DBusCallFlags.NO_AUTO_START, 2000, None, self._read)
+        return GLib.SOURCE_REMOVE
+
+    def _read(self, bus, result):
+        try:
+            props = bus.call_finish(result).unpack()[0]
+        except GLib.Error:
+            return                # el reproductor no está abierto
+        if props.get("PlaybackStatus") != "Playing":
+            return
+        metadata = props.get("Metadata") or {}
+        key = track_key(metadata)
+        if key and key != self.last:
+            self.last = key
+            self.cover(metadata.get("mpris:artUrl"), lambda image: self._announce(key, image))
+
+    def _announce(self, key, image):
+        if key == self.last:      # si mientras bajaba la carátula ya suena otra, este aviso sobra
+            self.say.now_playing(*key, cover=image)
+
+    def cover(self, art_url, callback, folder=COVERS):
+        """callback(ruta de la carátula o None). Las remotas se descargan una vez y quedan en caché."""
+        source = cover_source(art_url)
+        if not source:
+            return callback(None)
+        kind, where = source
+        if kind == "file":
+            return callback(where if Path(where).is_file() else None)
+        target = folder / hashlib.sha1(where.encode()).hexdigest()
+        if target.is_file():
+            return callback(target)
+        part = target.with_suffix(".part")
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return callback(None)
+
+        def done(code, _out):
+            if code == 0 and part.is_file() and part.stat().st_size:
+                part.replace(target)
+                self._prune(folder)
+                callback(target)
+            else:
+                part.unlink(missing_ok=True)
+                callback(None)
+
+        run_async(["curl", "-fsSL", "--proto", "=http,https", "--proto-redir", "=http,https",
+                   "--max-time", str(COVER_TIMEOUT), "--max-filesize", "5000000", "-o", str(part), "--", where], done)
+
+    @staticmethod
+    def _prune(folder):
+        covers = sorted((f for f in folder.iterdir() if f.suffix != ".part"), key=lambda f: f.stat().st_mtime)
+        for old in covers[:-COVER_KEEP]:
+            old.unlink(missing_ok=True)
+
+
 class Updates:
     def __init__(self, say, state):
         self.say = say
@@ -647,6 +774,7 @@ def demo(notifier):
         lambda: say.disk_full("/", 91, 31_000_000_000),
         lambda: say.reboot_needed(os.uname().release),
         lambda: say.service_failed("panel-maestro.service", "user"),
+        lambda: say.now_playing("Rock & Roll", "Led Zeppelin"),
     ]
 
     def step():
@@ -668,7 +796,8 @@ def demo(notifier):
 
 
 def main():
-    notifier = Notifier(Gio.bus_get_sync(Gio.BusType.SESSION, None))
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    notifier = Notifier(bus)
     if "--demo" in sys.argv:
         demo(notifier)
         return
@@ -677,7 +806,8 @@ def main():
     state = State()
     modules = []
     for build in (lambda: Battery(say), lambda: Bluetooth(say), lambda: Storage(say), lambda: Network(say),
-                  lambda: Downloads(say), lambda: Updates(say, state), lambda: Health(say, state)):
+                  lambda: Downloads(say), lambda: Updates(say, state), lambda: Health(say, state),
+                  lambda: Media(say, bus)):
         try:
             modules.append(build())     # sin Bluetooth o sin batería, el resto sigue funcionando
         except GLib.Error as err:

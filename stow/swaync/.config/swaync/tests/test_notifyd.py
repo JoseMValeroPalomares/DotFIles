@@ -275,5 +275,110 @@ class Icons(unittest.TestCase):
             gi.COLORS = original
 
 
+class FakeBus:
+    """Bus falso: guarda la suscripción y devuelve las propiedades que se le den."""
+    def __init__(self):
+        self.props = None
+        self.calls = []
+
+    def signal_subscribe(self, *args):
+        self.subscription = args
+
+    def call(self, *args):
+        self.calls.append(args)
+
+    def call_finish(self, _result):
+        if self.props is None:
+            raise nd.GLib.Error("reproductor cerrado")
+        return nd.GLib.Variant("(a{sv})", (self.props,))
+
+
+def player(status, title=None, artists=None):
+    metadata = {}
+    if title is not None:
+        metadata["xesam:title"] = nd.GLib.Variant("s", title)
+    if artists is not None:
+        metadata["xesam:artist"] = nd.GLib.Variant("as", artists)
+    return {"PlaybackStatus": nd.GLib.Variant("s", status), "Metadata": nd.GLib.Variant("a{sv}", metadata)}
+
+
+class Media(unittest.TestCase):
+    def setUp(self):
+        self.said = []
+        self.covers = []
+        say = type("Say", (), {"now_playing": lambda _self, *track, cover=None: (self.said.append(track),
+                                                                                  self.covers.append(cover))})()
+        self.bus = FakeBus()
+        self.media = nd.Media(say, self.bus)
+
+    def read(self, props):
+        self.bus.props = props
+        self.media._read(self.bus, None)
+
+    def test_track_key(self):
+        self.assertEqual(nd.track_key({"xesam:title": " NERVIOSA ", "xesam:artist": ["Mda", " ", "Otro"]}),
+                         ("NERVIOSA", "Mda, Otro"))
+        self.assertEqual(nd.track_key({"xesam:title": "Solo", "xesam:artist": "Uno"}), ("Solo", "Uno"))
+        self.assertEqual(nd.track_key({"xesam:title": "Sin artista"}), ("Sin artista", ""))
+        self.assertIsNone(nd.track_key({"xesam:title": ""}))
+        self.assertIsNone(nd.track_key({}))
+
+    def test_escape_markup(self):
+        self.assertEqual(nd.escape_markup("Rock & <Roll>"), "Rock &amp; &lt;Roll&gt;")
+
+    def test_listens_only_to_mpris_player(self):
+        self.assertIn("PropertiesChanged", self.bus.subscription)
+        self.assertIn(nd.Media.PLAYER, self.bus.subscription)
+
+    def test_announces_each_new_song_once(self):
+        self.read(player("Playing", "A", ["X"]))
+        self.read(player("Playing", "A", ["X"]))    # pausa y reanuda, o el eco de playerctld
+        self.read(player("Playing", "B", ["Y"]))    # la canción acaba y empieza otra
+        self.assertEqual(self.said, [("A", "X"), ("B", "Y")])
+
+    def test_ignores_paused_partial_and_closed_players(self):
+        self.read(player("Paused", "A", ["X"]))
+        self.read(player("Playing"))                 # metadatos aún sin título
+        self.read(None)                              # el reproductor se ha cerrado
+        self.assertEqual(self.said, [])
+        self.read(player("Playing", "A", ["X"]))    # al darle a play sí avisa
+        self.assertEqual(self.said, [("A", "X")])
+
+    def test_cover_source(self):
+        self.assertEqual(nd.cover_source("https://i.scdn.co/image/ab67616d0000b273abc"),
+                         ("http", "https://i.scdn.co/image/ab67616d00001e02abc"))
+        self.assertEqual(nd.cover_source("http://x/y.jpg"), ("http", "http://x/y.jpg"))
+        self.assertEqual(nd.cover_source("file:///tmp/con%20espacio.png"), ("file", "/tmp/con espacio.png"))
+        for bad in (None, "", "data:image/png;base64,xx", "ftp://x/y", "/tmp/sin-esquema.png"):
+            self.assertIsNone(nd.cover_source(bad))
+
+    def test_local_and_cached_covers_need_no_download(self):
+        got = []
+        with tempfile.TemporaryDirectory() as tmp:
+            local = Path(tmp, "cover.png")
+            local.write_bytes(b"png")
+            self.media.cover(local.as_uri(), got.append, folder=Path(tmp))
+            self.media.cover(Path(tmp, "no-existe.png").as_uri(), got.append, folder=Path(tmp))
+            url = "https://example.invalid/a.jpg"
+            cached = Path(tmp, nd.hashlib.sha1(url.encode()).hexdigest())
+            cached.write_bytes(b"jpg")
+            self.media.cover(url, got.append, folder=Path(tmp))
+        self.assertEqual(got, [str(local), None, cached])
+
+    def test_announces_with_cover_and_drops_stale_downloads(self):
+        self.read(player("Playing", "A", ["X"]))
+        self.assertEqual(self.covers, [None])                  # sin artUrl: icono de música
+        self.media._announce(("Vieja", "Z"), Path("/tmp/c"))   # la carátula llega tarde: ya suena A
+        self.assertEqual(self.said, [("A", "X")])
+        self.media._announce(("A", "X"), Path("/tmp/c"))
+        self.assertEqual(self.covers[-1], Path("/tmp/c"))
+
+    def test_only_asks_the_chosen_players(self):
+        self.media._settle()                          # da igual que la señal venga de Zen o de playerctld
+        self.assertEqual([call[0] for call in self.bus.calls],
+                         [f"org.mpris.MediaPlayer2.{name}" for name in nd.MEDIA_PLAYERS])
+        self.assertEqual(nd.MEDIA_PLAYERS, ("spotify",))
+
+
 if __name__ == "__main__":
     unittest.main()

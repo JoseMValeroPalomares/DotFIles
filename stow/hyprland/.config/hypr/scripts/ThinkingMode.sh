@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# «Modo pensando» (SUPER+ALT+C): mientras está activo el portátil no se suspende
-# (ni por inactividad ni al cerrar la tapa), para que
-# Claude Code pueda seguir trabajando. La pantalla sí se bloquea y se apaga como siempre.
+# «Modo pensando» (SUPER+ALT+C): mientras está activo el portátil se queda como si lo
+# estuvieras usando: ni se bloquea, ni se apaga la pantalla, ni se suspende (tampoco al
+# cerrar la tapa), para que Claude Code pueda seguir trabajando.
+# hypridle respeta los inhibidores «idle» de systemd y deja de contar la inactividad.
 # Funciona con un inhibidor de systemd; al volver a pulsar se quita y todo vuelve a lo normal.
 # Comprobar a mano: systemd-inhibit --list
 
@@ -18,13 +19,13 @@ pids=$(pgrep -f "^systemd-inhibit --who=$tag")
 
 if [[ -n "$pids" ]]; then
     kill $pids
-    notify-send -u low -i "$icon_off" "Modo pensando" "Desactivado: vuelve la suspensión a los 15 min"
+    notify-send -u low -i "$icon_off" "Modo pensando" "Desactivado: vuelven el bloqueo, el apagado de pantalla y la suspensión"
 else
-    setsid -f systemd-inhibit --who="$tag" --what=sleep:handle-lid-switch \
+    setsid -f systemd-inhibit --who="$tag" --what=idle:sleep:handle-lid-switch \
         --why="Claude Code trabajando" --mode=block sleep infinity >/dev/null 2>&1
     sleep 0.3
     if pgrep -f "^systemd-inhibit --who=$tag" >/dev/null; then
-        notify-send -u low -i "$icon_on" "Modo pensando" "Activado: el portátil no se suspenderá"
+        notify-send -u low -i "$icon_on" "Modo pensando" "Activado: sin bloqueo, sin apagar pantalla y sin suspensión"
     else
         notify-send -u normal -i "$notif" "Modo pensando" "No se pudo activar el inhibidor"
         exit 1

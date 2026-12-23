@@ -21,16 +21,21 @@ show_music_notification() {
     esac
 }
 
+# notifyd ya avisa de cada canción nueva, con su carátula: aquí solo hace falta si no está corriendo
+track_changed() {
+    systemctl --user --quiet is-active notifyd.service && return
+    sleep 0.2  # el reproductor tarda un momento en publicar la pista nueva
+    show_music_notification
+}
+
 case "$1" in
     --nxt)
         playerctl next
-        sleep 0.2  # el reproductor tarda un momento en publicar la pista nueva
-        show_music_notification
+        track_changed
         ;;
     --prv)
         playerctl previous
-        sleep 0.2
-        show_music_notification
+        track_changed
         ;;
     --pause)
         playerctl play-pause
