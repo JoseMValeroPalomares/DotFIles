@@ -240,7 +240,8 @@ hl.bind(mainMod .. " + ALT + right", function() swapWindow("r") end, { descripti
 hl.bind(mainMod .. " + ALT + up", function() swapWindow("u") end, { description = "swap window up" })
 hl.bind(mainMod .. " + ALT + down", function() swapWindow("d") end, { description = "swap window down" })
 -- Teclado 60 % (las flechas necesitan FN, y FN+SUPER bloquea SUPER): ALT derecho = izquierda, CTRL derecho = derecha
-hl.bind(mainMod .. " + ALT + Alt_R", function() swapWindow("l") end, { description = "swap window left (Alt der.)" })
+-- ALT_L y no ALT: en 0.57 un modificador con lado (Alt_R) exige que todas las teclas Alt pulsadas estén en el atajo
+hl.bind(mainMod .. " + ALT_L + Alt_R", function() swapWindow("l") end, { description = "swap window left (Alt der.)" })
 hl.bind(mainMod .. " + ALT + Control_R", function() swapWindow("r") end, { description = "swap window right (Ctrl der.)" })
 
 

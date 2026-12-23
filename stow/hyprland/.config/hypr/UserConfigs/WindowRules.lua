@@ -71,3 +71,11 @@ hl.window_rule({
     match = { float = false },
     no_shadow = true,
 })
+
+-- ── Spotify: deja ver un poco el escritorio (tema Nebulosa de Spicetify) ──
+-- Spotify pinta su ventana opaca; la transparencia real solo puede ponerla Hyprland.
+hl.window_rule({
+    name = "spotify-cristal",
+    match = { class = "^([Ss]potify)$" },
+    opacity = "0.80 0.78 0.80", -- foco / sin foco / pantalla completa
+})

@@ -132,3 +132,5 @@
 - [x] Teclas de brillo: vuelven a repetirse al mantenerlas pulsadas (se perdió al convertir `binde` a Lua).
 - [x] PipeWire espera a la sesión (3 s como mucho) antes de arrancar: sin ella, polkit le negaba la prioridad de tiempo real en
       todos los arranques. Probado con unidades temporales; falta confirmarlo tras reiniciar con `journalctl -b -u rtkit-daemon`.
+- [x] Al día con el sistema: tema `cristal` de zsh y su paleta, transparencia de Spotify y Super+Alt izq.+Alt der.
+- [x] Chuleta de atajos corregida y hora completa en el prompt (perdía la primera cifra desde las 10:00).

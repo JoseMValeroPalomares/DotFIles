@@ -16,7 +16,9 @@ fi
 export ZSH="$HOME/.oh-my-zsh"
 # Tema y plugins propios fuera del repo de oh-my-zsh (versionados en ~/.config/zsh)
 ZSH_CUSTOM="$HOME/.config/zsh/custom"
-ZSH_THEME="1mitema"
+# cristal: píldoras de tmux + Catppuccin Mocha + acento de Wallust (colores en custom/paleta.zsh).
+# El anterior sigue ahí: ZSH_THEME="1mitema"
+ZSH_THEME="cristal"
 
 # Caché de autocompletado fuera del $HOME (antes llenaba ~ de .zcompdump-*)
 ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh"
@@ -44,11 +46,11 @@ ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=40
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
-# you-should-use: tras un comando que tiene alias, te lo recuerda (en el lavanda del tema).
+# you-should-use: tras un comando que tiene alias, te lo recuerda (en el lavanda de la paleta).
 # cat/ls se ignoran: son reemplazos (bat/lsd) y avisaría cada vez que los escribes a mano.
 YSU_MESSAGE_POSITION="after"
 YSU_IGNORED_ALIASES=("cat" "ls")
-YSU_MESSAGE_FORMAT=$'\e[38;2;167;151;225m󰌵 Tienes un %alias_type para «%command»: usa \e[1m%alias\e[0m'
+YSU_MESSAGE_FORMAT=$'\e[38;2;180;190;254m󰌵 Tienes un %alias_type para «%command»: usa \e[1m%alias\e[0m'
 
 plugins=(
     git
@@ -191,13 +193,11 @@ alias cat='bat'
 # 1. Usar 'fd' por defecto (más rápido, ignora archivos ocultos inútiles y respeta .gitignore)
 export FZF_DEFAULT_COMMAND='fd --type f --color=never --hidden --exclude .git'
 
-# 2. Aspecto común (Ctrl+R, Ctrl+T, Alt+C y el menú de Tab), con la paleta del tema 1mitema:
-#    ventana con marco, buscador arriba, la línea actual resaltada entera y lo que coincide en lavanda.
+# 2. Aspecto común (Ctrl+R, Ctrl+T, Alt+C y el menú de Tab), con los colores de custom/paleta.zsh:
+#    ventana con marco, buscador arriba, la línea actual resaltada entera y lo que coincide en malva.
 export FZF_DEFAULT_OPTS="--height=60% --layout=reverse --border=rounded --info=inline-right \
 --highlight-line --cycle --prompt='❯ ' --pointer='▶' --gutter=' ' --marker='✓' --scrollbar='│' --separator='─' \
---color=fg:#cdd6f4,fg+:#ffffff,bg+:#3b3e4f,hl:#a797e1,hl+:#cdb6e7,query:#ffffff \
---color=info:#6d98cc,prompt:#a797e1,pointer:#cdb6e7,marker:#95d58f,spinner:#a797e1 \
---color=header:#6d98cc,border:#6a82c3,separator:#3b3e4f,scrollbar:#6a82c3,gutter:-1"
+$FZF_COLORES"
 
 # 3. Cada buscador con su línea de ayuda; vista previa con 'bat' (archivos) y 'lsd' (carpetas)
 #    Ctrl+R: un comando por fila (los pegados de varias líneas ya no ocupan media pantalla);
