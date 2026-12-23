@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Arranca las tarjetas de la barra. Lo lanza el puente (puente.c); a mano: tarjetas --ayuda
+AQUI="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+exec env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 "$AQUI/tarjetas.py" "$@"

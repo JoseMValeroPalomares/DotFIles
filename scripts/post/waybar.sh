@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# Waybar: avisos de dependencias opcionales
+# Waybar: compila el puente de las tarjetas y avisa de dependencias opcionales
 
 post_waybar() {
+    local tarjetas="$HOME/.config/waybar/tarjetas"
+    if [[ -f $tarjetas/Makefile ]] || ((DRY_RUN)); then
+        log_info "Tarjetas de la barra: compilando el puente"
+        run make -s -C "$tarjetas" || {
+            log_warn "La compilación falló: Waybar funciona igual, con los tooltips normales"
+            mark err "waybar: compilación de las tarjetas"
+        }
+    fi
     [[ -d $HOME/Projects/panel-maestro ]] ||
         log_warn "No está ~/Projects/panel-maestro: los módulos de agenda y captura rápida no harán nada"
     [[ -d $HOME/.config/hypr/scripts ]] ||

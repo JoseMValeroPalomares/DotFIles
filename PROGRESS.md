@@ -106,3 +106,9 @@
       atrás/adelante, ruta por carpetas, vistas en cápsula, buscar y menú. Deshacer: `~/backups/thunar-2026-12-23/deshacer.sh`.
 - [x] Lista por defecto con fecha y peso, orden recordado por carpeta, nº de elementos en las carpetas y atajos Ctrl+Alt+N/S/D/T/R.
       Descartado un botón «Ordenar» en la barra: las acciones propias se duplican en el menú contextual.
+
+## 2026-12-23 — tarjetas de Waybar
+
+- [x] Tarjetas al pasar el ratón por los módulos, con el estilo del panel de Super+I (`stow/waybar/.config/waybar/tarjetas`).
+      `post_waybar` compila el puente y escribe `rutas.json` con el `$HOME` de cada equipo.
+- [x] La captura del README no lleva agenda, red ni música: el repo es público.

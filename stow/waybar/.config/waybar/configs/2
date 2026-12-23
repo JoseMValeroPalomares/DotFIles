@@ -6,7 +6,8 @@
   "$HOME/.config/waybar/ModulesWorkspaces",
   "$HOME/.config/waybar/ModulesCustom",
   "$HOME/.config/waybar/ModulesGroups",
-  "$HOME/.config/waybar/UserModules"
+  "$HOME/.config/waybar/UserModules",
+  "$HOME/.config/waybar/tarjetas/rutas.json" // lo genera make; sin él la barra va igual, con tooltips
   ],
 "layer": "top", 
 "position": "bottom", 
@@ -56,10 +57,22 @@
     "backlight",
     "pulseaudio",
     "custom/separator#line",
-    "custom/power"
+    "custom/power",
+    "cffi/tarjetas" // invisible: avisa a las tarjetas de dónde está el ratón
     ],
 
 // --- CONFIGURACIONES ESPECÍFICAS AÑADIDAS --- //
+
+// 0. Tarjetas al pasar el ratón (tarjetas/README.md). «modulos»: los que tienen tarjeta, con el id de su CSS;
+//    la misma lista que MODULOS en tarjetas/fichas.py. Los demás siguen con el tooltip nativo.
+//    Las rutas van en tarjetas/rutas.json: CFFI no entiende $HOME.
+"cffi/tarjetas": {
+    "modulos": [
+        "power-profiles-daemon", "battery", "temperature", "cpu", "memory", "mpris",
+        "custom-swaync", "custom-weather", "custom-panel-agenda", "custom-panel-contador",
+        "network", "custom-modo-pensando", "backlight", "pulseaudio", "custom-power"
+    ]
+},
 
 // 1. Espacios de trabajo con círculos (rellenos y vacíos)
 "hyprland/workspaces#circulos": {

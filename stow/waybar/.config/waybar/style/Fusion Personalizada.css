@@ -62,18 +62,22 @@ window#waybar.empty #window {
 }
 
 /* --- Tooltips --- */
+/* Los nativos que quedan (bandeja, barra de tareas) y los de reserva si las tarjetas no están en marcha: */
+/* la misma superficie que las tarjetas y el panel de Super+I. */
 tooltip {
-    color: @mocha-text;
-    background: #1e1e2e; /* Fondo Base de Catppuccin */
-    opacity: 0.9;
-    border-radius: 10px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: @mocha-mauve;
+    color: #E6EBF2;
+    background: linear-gradient(to bottom, #11141B, #0B0B0E);
+    border-radius: 12px;
+    border: 1px solid alpha(@color13, 0.75);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 tooltip label {
-    padding: 6px 8px;  /* Aire alrededor del calendario y del tiempo */
+    font-weight: normal; /* sigue en JetBrainsMono: el tiempo y el mes van en columnas */
+    font-size: 13px;
+    padding: 5px 8px;
+    text-shadow: none;
 }
 
 /* --- Workspaces y Taskbar --- */

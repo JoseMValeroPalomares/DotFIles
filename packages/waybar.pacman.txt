@@ -7,4 +7,14 @@ pavucontrol
 gnome-system-monitor
 pacman-contrib
 otf-font-awesome
+# Tarjetas al pasar el ratón (GTK 4) y su puente con Waybar (GTK 3, se compila con make)
+base-devel
+gtk3
+gtk4
+gtk4-layer-shell
+python-gobject
+python-cairo
+adwaita-fonts
+brightnessctl
+libpulse
 ttf-jetbrains-mono-nerd
