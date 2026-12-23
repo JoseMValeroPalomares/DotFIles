@@ -136,3 +136,4 @@
 - [x] Chuleta de atajos corregida y hora completa en el prompt (perdía la primera cifra desde las 10:00).
 - [x] Enlaces de tmux (C-a u): los que acaban en paréntesis, como los de Wikipedia, ya no lo pierden.
 - [x] RofiBeats avisa si una emisora no se puede reproducir.
+- [x] Emisoras de RofiBeats: fuera tres que ya no funcionan y directo actual de Lofi Girl.
