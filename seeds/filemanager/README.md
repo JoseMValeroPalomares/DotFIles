@@ -8,6 +8,7 @@ Thunar con acciones personalizadas, atajos propios, miniaturas (tumbler, ffmpegt
 
 - `Thunar/accels.scm` y `uca.xml` (acciones del menú contextual).
 - `xfce4/xfconf/xfce-perchannel-xml/thunar.xml` (preferencias) y `xfce4/helpers.rc`.
+- La forma tipo Finder (cápsulas, panel lateral flotante) está en `gtk-3.0/thunar.css`, en el componente `theme`; los botones de la barra, en `thunar.xml`.
 - Todo va en semillas porque Thunar reescribe estos archivos al cerrarse.
 
 ## Atajos

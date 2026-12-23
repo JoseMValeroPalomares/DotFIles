@@ -99,3 +99,8 @@
 - [x] SUPER+ALT+S graba una zona (wf-recorder, H.264 en la Intel, 5 % de CPU; `-d` necesita la ruta real del renderD, no el
       enlace by-path). SUPER+SHIFT+P cuentagotas (hyprpicker). SUPER+CTRL+S vuelve a ser el selector de ventanas.
 - [x] git con delta (Catppuccin Mocha), zdiff3 e histogram.
+
+## 2026-12-23 — Thunar con forma de Finder
+
+- [x] `gtk-3.0/thunar.css` (solo forma; colores y transparencia siguen en `cristal.css`) y barra reordenada por xfconf:
+      atrás/adelante, ruta por carpetas, vistas en cápsula, buscar y menú. Deshacer: `~/backups/thunar-2026-12-23/deshacer.sh`.

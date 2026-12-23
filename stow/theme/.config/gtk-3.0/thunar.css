@@ -1,0 +1,63 @@
+/* Thunar con la forma del Finder de macOS: solo formas, espacios y agrupación.
+   Los colores y la transparencia los sigue poniendo cristal.css (aquí solo se reutiliza currentColor).
+   Qué botones hay y en qué orden no es CSS: está en xfconf (canal thunar, /last-toolbar-items):
+   atrás · adelante · ruta · iconos · lista · compacta · buscar · menú */
+
+/* ── Barra superior ─────────────────────────────────────────── */
+window.thunar toolbar.horizontal { padding: 8px 10px 6px; border: none; box-shadow: none; }
+window.thunar toolbar.horizontal toolbutton > button {
+    min-width: 34px; min-height: 28px; padding: 0; margin: 0;
+    border: none; border-radius: 9px;
+}
+
+/* grupos en cápsula. Sin contar posiciones: atrás/adelante no son .radio ni .toggle, las vistas son .radio
+   y buscar/menú son .toggle (contar fallaría en ventanas estrechas, donde GTK añade un botón de desbordamiento) */
+window.thunar toolbar.horizontal toolbutton > button:not(.toggle):not(.radio),
+window.thunar toolbar.horizontal toolbutton > button.radio { background-color: alpha(currentColor, 0.08); border-radius: 0; }
+window.thunar toolbar.horizontal toolbutton > button:not(.toggle):not(.radio) { border-radius: 9px 0 0 9px; }
+window.thunar toolbar.horizontal toolbutton + toolbutton > button:not(.toggle):not(.radio) { border-radius: 0 9px 9px 0; }
+window.thunar toolbar.horizontal toolitem + toolbutton > button.radio { border-radius: 9px 0 0 9px; }
+window.thunar toolbar.horizontal toolitem + toolbutton + toolbutton + toolbutton > button.radio { border-radius: 0 9px 9px 0; }
+window.thunar toolbar.horizontal toolbutton > button.radio:checked { background-color: alpha(currentColor, 0.2); }
+window.thunar toolbar.horizontal toolbutton > button.toggle { margin-left: 6px; }
+window.thunar toolbar.horizontal > button { min-width: 28px; min-height: 28px; padding: 0; margin: 0; border-radius: 9px; }
+
+/* ruta: texto limpio, sin cajas; la carpeta actual en negrita */
+window.thunar toolbar.horizontal toolitem { padding: 0 10px; }
+window.thunar .path-bar.linked > button.location-button {
+    min-height: 28px; padding: 0 7px; margin: 0 1px;
+    border: none; border-radius: 7px; box-shadow: none;
+    background-color: alpha(currentColor, 0); font-weight: normal;
+}
+window.thunar .path-bar.linked > button.location-button:checked { font-weight: bold; }
+window.thunar .path-bar.linked > button.location-button:hover { background-color: alpha(currentColor, 0.08); }
+window.thunar .path-bar.linked > button.location-button:disabled,
+window.thunar .path-bar.linked > button.location-button:disabled image { opacity: 0; color: alpha(currentColor, 0); -gtk-icon-shadow: none; }
+
+/* ruta escrita (Ctrl+L) y campos de búsqueda */
+window.thunar toolbar.horizontal entry { min-height: 28px; border-radius: 9px; padding: 0 10px; }
+
+/* ── Panel lateral: tarjeta flotante ────────────────────────── */
+window.thunar scrolledwindow.sidebar {
+    margin: 4px 4px 10px 10px; padding: 8px 6px;
+    border: none; border-radius: 12px;
+}
+window.thunar scrolledwindow.sidebar treeview.view { -GtkTreeView-vertical-separator: 4; border-radius: 7px; }
+window.thunar paned.horizontal > separator { background-color: alpha(currentColor, 0); background-image: none; min-width: 1px; }
+
+/* ── Contenido ──────────────────────────────────────────────── */
+window.thunar .standard-view.frame { border: none; padding: 4px 6px 0 10px; }
+window.thunar .standard-view.frame widget.view { border-radius: 8px; }
+window.thunar .standard-view treeview.view header button { border: none; padding: 4px 8px; font-weight: normal; }
+
+window.thunar .standard-view treeview.view header button:first-child { border-radius: 8px 0 0 8px; }
+window.thunar .standard-view treeview.view header button:last-child { border-radius: 0 8px 8px 0; }
+
+/* pestañas repartidas, como cápsulas */
+window.thunar notebook > header { border: none; box-shadow: none; padding: 2px 6px; border-radius: 10px; margin: 0 10px 4px 4px; }
+window.thunar notebook > header tab { border: none; border-radius: 8px; min-height: 24px; padding: 2px 10px; margin: 2px; }
+window.thunar notebook > header tab:checked { box-shadow: none; background-color: alpha(currentColor, 0.14); }
+
+/* ── Barra de estado: una línea discreta ────────────────────── */
+window.thunar statusbar { border: none; box-shadow: none; font-size: 0.85em; padding: 0; margin: 0; }
+window.thunar statusbar frame, window.thunar statusbar frame > border { border: none; }
