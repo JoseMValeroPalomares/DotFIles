@@ -14,6 +14,8 @@ Thunar con acciones personalizadas, atajos propios, miniaturas (tumbler, ffmpegt
 ## Atajos
 
 - Super+E: abrir Thunar
+- Ctrl+Alt+N / S / D / T: ordenar por nombre, tamaño, fecha o tipo (repetir invierte el orden)
+- Ctrl+Alt+R: invertir el orden
 
 ## Instalar solo esto
 
