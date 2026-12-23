@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-# Genera las filas del menú de atajos (SUPER+SHIFT+K) a partir de `hyprctl binds -j`:
+# Genera las filas del menú de atajos (SUPER+SHIFT+K) a partir de `hyprctl binds -j` (por la entrada):
 # siempre refleja los atajos cargados de verdad. Salida: filas con marcado pango para rofi.
 
 import json
+import os
 import re
-import subprocess
-from html import escape
-from pathlib import Path
+import sys
 
-COLORS_FILE = Path.home() / ".config/rofi/wallust/colors-rofi.rasi"
+COLORS_FILE = os.path.expanduser("~/.config/rofi/wallust/colors-rofi.rasi")
+
+
+def escape(s):  # html.escape, sin cargar el módulo html (tarda más que todo lo demás)
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&#x27;"))
+
 
 MODS = [(64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT")]
 
@@ -60,7 +65,7 @@ COLLAPSE = [
 def colors():
     found = {}
     try:
-        for line in COLORS_FILE.read_text().splitlines():
+        for line in open(COLORS_FILE, encoding="utf-8").read().splitlines():
             m = re.match(r"\s*([\w-]+):\s*(#[0-9A-Fa-f]{6})\s*;", line)
             if m:
                 found[m.group(1)] = m.group(2)
@@ -85,7 +90,7 @@ def category(desc):
 
 
 def main():
-    binds = json.loads(subprocess.run(["hyprctl", "binds", "-j"], capture_output=True, text=True).stdout)
+    binds = json.load(sys.stdin)
     c = colors()
     rows, seen = [], set()
     for b in binds:

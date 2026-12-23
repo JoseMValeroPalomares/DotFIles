@@ -139,3 +139,4 @@
 - [x] Emisoras de RofiBeats: fuera tres que ya no funcionan y directo actual de Lofi Girl.
 - [x] yazi abre los textos con nano si no hay $EDITOR (en C-a e intentaba usar vi, que no está instalado).
 - [x] Thunar: las sumas sha1/sha256/md5 vuelven a abrirse (yad no tiene --info) y el nombre del archivo ya no puede ejecutar órdenes.
+- [x] Menús más rápidos sin cambios visuales: wlogout (−22 ms), atajos (−10), ajustes rápidos (−8) y buscar (−5), medido alternando antes y después; menos subprocesos en las listas de RofiBeats.

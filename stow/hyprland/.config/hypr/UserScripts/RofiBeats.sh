@@ -24,6 +24,9 @@ notification() { notify-send -e -u low -h string:x-canonical-private-synchronous
 # swaync y las filas de rofi usan marcado: escapar & < > (\& porque en bash 5.2 & = texto encontrado)
 escape() { local s=${1//&/\&amp;}; s=${s//</\&lt;}; printf '%s' "${s//>/\&gt;}"; }
 
+# Como escape, pero deja el resultado en $REPLY: en las listas ahorra un proceso por texto
+esc() { REPLY=${1//&/\&amp;}; REPLY=${REPLY//</\&lt;}; REPLY=${REPLY//>/\&gt;}; }
+
 # Texto pequeño y tenue a la derecha de una fila
 dim() { printf '  <span alpha="50%%" size="small">%s</span>' "$(escape "$1")"; }
 
@@ -84,7 +87,9 @@ station_rows() {
             YT)    icon="$I_YT" ;;
             *)     icon="$I_MUSIC" ;;
         esac
-        printf '%s   %s%s\n' "$icon" "$(escape "${names[i]}")" "${types[i]:+$(dim "${types[i]}")}"
+        esc "${names[i]}"; printf '%s   %s' "$icon" "$REPLY"
+        [[ -n "${types[i]}" ]] && { esc "${types[i]}"; printf '  <span alpha="50%%" size="small">%s</span>' "$REPLY"; }
+        printf '\n'
     done
 }
 
@@ -110,7 +115,9 @@ play_local_music() {
     local f rel row name
     row=$(for f in "${files[@]}"; do
         rel="${f#"$mDIR"}"; name="${rel##*/}"
-        printf '%s   %s%s\n' "$I_NOTE" "$(escape "${name%.*}")" "$([[ "$rel" == */* ]] && dim "${rel%/*}")"
+        esc "${name%.*}"; printf '%s   %s' "$I_NOTE" "$REPLY"
+        [[ "$rel" == */* ]] && { esc "${rel%/*}"; printf '  <span alpha="50%%" size="small">%s</span>' "$REPLY"; }
+        printf '\n'
     done | pick "$rofi_theme" "Elegir canción" "${ATRAS[@]}")
     (( $? == ATRAS_COD )) && return $ATRAS_COD
     [[ "$row" =~ ^[0-9]+$ ]] || return 0

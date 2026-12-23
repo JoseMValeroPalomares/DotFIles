@@ -13,11 +13,6 @@ if pidof rofi > /dev/null; then
   exit 0
 fi
 
-# Terminal y editor: se preguntan a Hyprland (globales de 01_UserDefaults.lua)
-IFS='|' read -r term edit < <(hyprctl repl 'return tostring(term) .. "|" .. tostring(edit)' 2>/dev/null)
-[[ -z "$term" || "$term" == nil ]] && term="kitty"
-[[ -z "$edit" || "$edit" == nil ]] && edit="${EDITOR:-nano}"
-
 # Preset de animación activo (ver UserConfigs/UserAnimations.lua)
 preset=$(head -n1 "$hypr/UserConfigs/AnimationPreset" 2>/dev/null)
 preset=${preset:-macOS}
@@ -56,7 +51,8 @@ entries=(
   "󰊴|Modo juego / ahorro|SUPER+ALT+G|run:$scriptsDir/GameMode.sh|toggle game mode power saving"
 )
 
-escape() { local s=${1//&/\&amp;}; s=${s//</\&lt;}; printf '%s' "${s//>/\&gt;}"; }  # \& : en bash 5.2 un & suelto = texto encontrado
+# Deja el resultado en $REPLY (sin $(…): un proceso menos por texto, ~50 al abrir el menú)
+escape() { REPLY=${1//&/\&amp;}; REPLY=${REPLY//</\&lt;}; REPLY=${REPLY//>/\&gt;}; }  # \& : en bash 5.2 un & suelto = texto encontrado
 
 rows() {
   local first=1 e icon label detail action keys
@@ -65,12 +61,13 @@ rows() {
       # Cabecera de sección: no seleccionable
       (( first )) || printf ' \0nonselectable\x1ftrue\n'
       first=0
-      printf '<span foreground="%s" weight="bold">%s</span>\0nonselectable\x1ftrue\n' "$accent" "$(escape "${e^^}")"
+      escape "${e^^}"
+      printf '<span foreground="%s" weight="bold">%s</span>\0nonselectable\x1ftrue\n' "$accent" "$REPLY"
       continue
     fi
     IFS='|' read -r icon label detail action keys <<< "$e"
-    local text="$icon  $(escape "$label")"
-    [[ -n "$detail" ]] && text+="  <span alpha=\"55%\" size=\"small\">$(escape "$detail")</span>"
+    escape "$label"; local text="$icon  $REPLY"
+    [[ -n "$detail" ]] && { escape "$detail"; text+="  <span alpha=\"55%\" size=\"small\">$REPLY</span>"; }
     printf '%s\0meta\x1f%s\n' "$text" "$keys"
   done
 }
@@ -103,6 +100,10 @@ case "$action" in
       notify-send -u low -i "$iDIR/error.png" "Ajustes rápidos" "No existe: ${action#edit:}"
       exit 1
     fi
+    # Terminal y editor: se preguntan a Hyprland (globales de 01_UserDefaults.lua)
+    IFS='|' read -r term edit < <(hyprctl repl 'return tostring(term) .. "|" .. tostring(edit)' 2>/dev/null)
+    [[ -z "$term" || "$term" == nil ]] && term="kitty"
+    [[ -z "$edit" || "$edit" == nil ]] && edit="${EDITOR:-nano}"
     $term -e $edit "$file"
     ;;
   run:*)

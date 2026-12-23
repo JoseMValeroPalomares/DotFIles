@@ -12,7 +12,7 @@ if pidof rofi > /dev/null; then
 fi
 
 scripts_dir="$HOME/.config/hypr/scripts"
-rows=$(python3 -I "$scripts_dir/keybinds_menu.py")
+rows=$(hyprctl binds -j | python3 -IS "$scripts_dir/keybinds_menu.py")
 if [[ -z "$rows" ]]; then
   notify-send -u low -i "$HOME/.config/swaync/images/error.png" "Atajos" "No se pudieron leer los atajos de Hyprland"
   exit 1
@@ -21,7 +21,7 @@ fi
 source "$HOME/.config/hypr/scripts/rofi_atras.sh"
 atras_solo_si_hay_menu_antes
 cerrar=cerrar; [[ -n "$ROFI_ATRAS" ]] && cerrar=volver
-count=$(printf '%s\n' "$rows" | wc -l)
+mapfile -t filas <<< "$rows"; count=${#filas[@]}
 msg="<b>$count atajos</b>  ·  Escribe para filtrar (p. ej. «captura», «SHIFT», «ventana»)  ·  Esc para $cerrar"
 
 printf '%s\n' "$rows" | rofi -dmenu -i -markup-rows -no-custom \
