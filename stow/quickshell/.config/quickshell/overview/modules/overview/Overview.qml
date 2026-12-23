@@ -11,6 +11,43 @@ import "."
 
 Scope {
     id: overviewScope
+
+    // Al soltar el teclado, Hyprland enfoca lo que haya bajo el ratón (o nada). Si se cierra sin elegir nada,
+    // el foco vuelve a la ventana que lo tenía al abrir.
+    property string previousWindow: ""
+    property int previousWorkspace: 0
+
+    function open() {
+        GlobalStates.overviewMonitor = Hyprland.focusedMonitor?.name ?? "";
+        if (restoreFocus.running)
+            restoreFocus.stop(); // reabierta enseguida: vale la ventana ya guardada
+        else
+            rememberWindow();
+        GlobalStates.overviewOpen = true;
+    }
+
+    function rememberWindow() {
+        // activeToplevel recuerda la última ventana aunque ya no esté activa (p. ej. en un escritorio vacío)
+        const active = Hyprland.activeToplevel;
+        const workspace = active?.workspace;
+        const current = Hyprland.focusedMonitor?.activeWorkspace;
+        const visible = workspace && (workspace === current || workspace.name.startsWith("special:"));
+        previousWindow = visible && active.wayland?.activated ? active.address : "";
+        previousWorkspace = Hyprland.focusedMonitor?.activeWorkspace?.id ?? 0;
+    }
+
+    function cancel() {
+        GlobalStates.overviewOpen = false;
+        if (previousWindow !== "" && Hyprland.focusedMonitor?.activeWorkspace?.id === previousWorkspace)
+            restoreFocus.restart();
+    }
+
+    Timer {
+        id: restoreFocus
+        interval: 60 // después de que Hyprland haya retirado la capa y repartido el foco
+        onTriggered: Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${overviewScope.previousWindow}" })`)
+    }
+
     Variants {
         id: overviewVariants
         model: Quickshell.screens
@@ -81,7 +118,7 @@ Scope {
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Escape || event.key === Qt.Key_Return) {
-                        GlobalStates.overviewOpen = false;
+                        overviewScope.cancel();
                         event.accepted = true;
                     } else if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
                         // 1-9 y 0 (= 10): ir a ese escritorio y cerrar
@@ -136,16 +173,16 @@ Scope {
         target: "overview"
 
         function toggle() {
-            if (!GlobalStates.overviewOpen)
-                GlobalStates.overviewMonitor = Hyprland.focusedMonitor?.name ?? "";
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            if (GlobalStates.overviewOpen)
+                overviewScope.cancel();
+            else
+                overviewScope.open();
         }
         function close() {
-            GlobalStates.overviewOpen = false;
+            overviewScope.cancel();
         }
         function open() {
-            GlobalStates.overviewMonitor = Hyprland.focusedMonitor?.name ?? "";
-            GlobalStates.overviewOpen = true;
+            overviewScope.open();
         }
     }
 }
