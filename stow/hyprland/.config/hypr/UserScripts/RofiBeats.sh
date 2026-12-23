@@ -44,6 +44,7 @@ play() {
     printf '%s\n' "$name" > "$now_file"
     notification "Reproduciendo" "$(escape "$name")"
     mpv "$MPV_TAG" --no-video "$@"
+    (( $? == 2 )) && notification "No se puede reproducir" "$(escape "$name")"   # 2 = nada se pudo abrir (emisora caída)
     # Solo borrar el aviso si sigue siendo el nuestro (otra canción pudo sustituirla)
     [[ "$(cat "$now_file" 2>/dev/null)" == "$name" ]] && ! music_playing && rm -f "$now_file"
 }

@@ -134,3 +134,5 @@
       todos los arranques. Probado con unidades temporales; falta confirmarlo tras reiniciar con `journalctl -b -u rtkit-daemon`.
 - [x] Al día con el sistema: tema `cristal` de zsh y su paleta, transparencia de Spotify y Super+Alt izq.+Alt der.
 - [x] Chuleta de atajos corregida y hora completa en el prompt (perdía la primera cifra desde las 10:00).
+- [x] Enlaces de tmux (C-a u): los que acaban en paréntesis, como los de Wikipedia, ya no lo pierden.
+- [x] RofiBeats avisa si una emisora no se puede reproducir.

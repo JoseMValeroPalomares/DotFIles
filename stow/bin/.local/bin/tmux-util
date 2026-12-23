@@ -1,8 +1,8 @@
 #!/bin/bash
 # Ayudantes de los atajos de ~/.tmux.conf: enlaces PANEL | copiar PANEL | chuleta
 case $1 in
-enlaces) # los enlaces que han salido en el panel, el último arriba
-    l=$(tmux capture-pane -pJ -t "$2" -S -5000 | grep -oE '(https?|file)://[^][:space:]"'"'"'<>`{}|\\^]+' | sed -E 's/[).,;:!?»]+$//' | tac | awk '!v[$0]++')
+enlaces) # los enlaces que han salido en el panel, el último arriba (el paréntesis final solo se quita si no es suyo)
+    l=$(tmux capture-pane -pJ -t "$2" -S -5000 | grep -oE '(https?|file)://[^][:space:]"'"'"'<>`{}|\\^]+' | sed -E 's/[.,;:!?»]+$//; /\(/!s/[).,;:!?»]+$//; s/(\([^()]*\))[).,;:!?»]+$/\1/' | tac | awk '!v[$0]++')
     [[ -n $l ]] || { echo; echo "  No hay enlaces en este panel."; sleep 1.2; exit; }
     e=$(fzf --height=100% --border=none --multi --expect=ctrl-y --header='Intro: abrir  ·  Tab: marcar varios  ·  Ctrl+Y: copiar  ·  Esc: salir' <<<"$l") || exit 0
     t=${e%%$'\n'*} u=${e#*$'\n'}
