@@ -42,6 +42,14 @@ Scope {
             restoreFocus.restart();
     }
 
+    // Con workspace_back_and_forth, pedir el escritorio en el que ya se está salta al anterior: ahí solo se cierra
+    function goTo(id) {
+        if (id === Hyprland.focusedMonitor?.activeWorkspace?.id)
+            return cancel();
+        GlobalStates.overviewOpen = false;
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
+    }
+
     Timer {
         id: restoreFocus
         interval: 60 // después de que Hyprland haya retirado la capa y repartido el foco
@@ -122,9 +130,7 @@ Scope {
                         event.accepted = true;
                     } else if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
                         // 1-9 y 0 (= 10): ir a ese escritorio y cerrar
-                        const target = event.key === Qt.Key_0 ? 10 : event.key - Qt.Key_0;
-                        GlobalStates.overviewOpen = false;
-                        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${target} })`);
+                        overviewScope.goTo(event.key === Qt.Key_0 ? 10 : event.key - Qt.Key_0);
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                         // Moverse por la cuadrícula: una fila por monitor
@@ -142,7 +148,8 @@ Scope {
                             c = Math.min(c, rows[r].length - 1);
                         }
 
-                        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${rows[r][c]} })`);
+                        if (rows[r][c] !== currentId)
+                            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${rows[r][c]} })`);
                         event.accepted = true;
                     }
                 }
@@ -163,6 +170,7 @@ Scope {
                     sourceComponent: OverviewWidget {
                         panelWindow: root
                         visible: true
+                        onWorkspaceChosen: id => overviewScope.goTo(id)
                     }
                 }
             }

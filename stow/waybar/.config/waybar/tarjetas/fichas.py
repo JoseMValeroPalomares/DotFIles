@@ -275,7 +275,7 @@ class Musica(Ficha):
     CAMPOS = "{{playerName}}\t{{status}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}\t{{title}}\t{{artist}}\t{{album}}"
 
     def construir(self):
-        self.url = None
+        self.url, self.fallo = None, ("", 0)
         # La imagen va superpuesta a una caja de 92 px: así su tamaño original no cuenta y se recorta al centro
         self.imagen = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
         self.foto = clases(Gtk.Overlay(child=Gtk.Box(width_request=92, height_request=92), overflow=Gtk.Overflow.HIDDEN,
@@ -298,13 +298,16 @@ class Musica(Ficha):
             return None, None
         d += [""] * (8 - len(d))  # (los campos vacíos del final se pierden al recortar)
         foto = None
-        if d[4] and d[4] != self.url:
+        # Una carátula de Internet que falla se reintenta cada 10 s, no cada segundo: la espera frenaba el tiempo de la canción
+        if d[4] and d[4] != self.url and not (d[4] == self.fallo[0] and time.monotonic() - self.fallo[1] < 10):
             try:  # solo la dirección que da el propio reproductor
                 if d[4].startswith(("file://", "https://")):
                     with urllib.request.urlopen(d[4], timeout=3) as r:
                         foto = Gdk.Texture.new_from_bytes(GLib.Bytes.new(r.read(8_000_000)))
             except (OSError, ValueError, GLib.Error):
                 pass
+            if not foto and d[4].startswith("https://"):
+                self.fallo = d[4], time.monotonic()
         return d, foto
 
     def pintar(self, datos):

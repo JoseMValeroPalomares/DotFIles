@@ -127,3 +127,5 @@
 - [x] Al día con el sistema: `notifyd.py` (avisos de canción con carátula) y sus tests, `MediaCtrl.sh` y `ThinkingMode.sh`.
 - [x] Vista general (Super+A): al cancelar, el foco vuelve a la ventana de antes; se iba a la que hubiera bajo el ratón, o a ninguna.
 - [x] Bloqueo sin hypridle, modo avión que sobrevive al reinicio y touchpad que sigue apagado tras una recarga.
+- [x] Vista general: elegir (tecla, clic o flechas) el escritorio en el que ya se está solo la cierra; con `workspace_back_and_forth` saltaba al anterior.
+- [x] Avisos de Bluetooth en orden tras un corte rápido y carátulas caídas reintentadas cada 10 s en la tarjeta de música.

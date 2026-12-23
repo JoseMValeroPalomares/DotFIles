@@ -179,6 +179,43 @@ class StorageEvents(unittest.TestCase):
         self.assertEqual(len(self.say.calls), 2)
 
 
+class BluetoothEvents(unittest.TestCase):
+    def setUp(self):
+        self.say = Recorder()
+        self.bt = nd.Bluetooth.__new__(nd.Bluetooth)
+        self.bt.say, self.bt.waiting, self.bt.manager = self.say, {}, Fake()
+        self.timers, self.real = {}, (nd.GLib.timeout_add_seconds, nd.GLib.source_remove)
+        nd.GLib.timeout_add_seconds = lambda _s, f, *args: self.timers.setdefault(len(self.timers) + 1, (f, args)) and len(self.timers)
+        nd.GLib.source_remove = self.timers.pop
+        self.addCleanup(lambda: (setattr(nd.GLib, "timeout_add_seconds", self.real[0]),
+                                 setattr(nd.GLib, "source_remove", self.real[1])))
+
+    def change(self, connected):
+        device = Fake("/dev", "org.bluez.Device1", {"Alias": "Cascos", "Icon": "audio-headset"})
+        self.bt._changed(None, None, device, Fake(props={"v": {"Connected": connected}}), [])
+
+    def settle(self):
+        for f, args in list(self.timers.values()):
+            f(*args)
+
+    def test_connection_is_announced(self):
+        self.change(True)
+        self.settle()
+        self.assertEqual(self.say.calls, [("bt_connected", "Cascos", "audio-headset", None)])
+
+    def test_quick_drop_does_not_end_as_connected(self):
+        self.change(True)
+        self.change(False)
+        self.settle()
+        self.assertEqual([c[0] for c in self.say.calls], ["bt_disconnected"])
+
+    def test_quick_reconnection_is_announced_once(self):
+        for connected in (True, False, True):
+            self.change(connected)
+        self.settle()
+        self.assertEqual([c[0] for c in self.say.calls], ["bt_disconnected", "bt_connected"])
+
+
 class NetworkEvents(unittest.TestCase):
     def setUp(self):
         self.say = Recorder()

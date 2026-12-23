@@ -400,6 +400,7 @@ class Battery:
 class Bluetooth:
     def __init__(self, say):
         self.say = say
+        self.waiting = {}    # ruta D-Bus → temporizador del aviso «Conectado» pendiente
         self.manager = Gio.DBusObjectManagerClient.new_for_bus_sync(
             Gio.BusType.SYSTEM, Gio.DBusObjectManagerClientFlags.DO_NOT_AUTO_START,
             "org.bluez", "/", None, None, None)
@@ -414,13 +415,18 @@ class Bluetooth:
         alias = iface.get_cached_property("Alias")
         icon = iface.get_cached_property("Icon")
         name = alias.unpack() if alias else "Dispositivo"
+        path = iface.get_object_path()
+        # Si se corta antes de avisar, el «Conectado» pendiente ya no vale: llegaría después del «Desconectado»
+        if path in self.waiting:
+            GLib.source_remove(self.waiting.pop(path))
         if connected:
-            GLib.timeout_add_seconds(BT_SETTLE, self._announce, iface.get_object_path(), name,
-                                     icon.unpack() if icon else "")
+            self.waiting[path] = GLib.timeout_add_seconds(BT_SETTLE, self._announce, path, name,
+                                                          icon.unpack() if icon else "")
         else:
             self.say.bt_disconnected(name)
 
     def _announce(self, path, name, kind):
+        self.waiting.pop(path, None)
         battery = self.manager.get_interface(path, "org.bluez.Battery1")
         level = battery.get_cached_property("Percentage") if battery else None
         self.say.bt_connected(name, kind, level.unpack() if level else None)

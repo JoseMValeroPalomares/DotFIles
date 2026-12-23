@@ -12,6 +12,7 @@ import "."
 Item {
     id: root
     required property var panelWindow
+    signal workspaceChosen(int id)
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
     readonly property var toplevels: ToplevelManager.toplevels
     // Una fila por monitor: arriba los escritorios de este monitor, abajo los del resto
@@ -119,8 +120,7 @@ Item {
                                 acceptedButtons: Qt.LeftButton
                                 onClicked: {
                                     if (root.draggingTargetWorkspace === -1) {
-                                        GlobalStates.overviewOpen = false
-                                        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${workspaceValue} })`)
+                                        root.workspaceChosen(workspaceValue)
                                     }
                                 }
                             }
