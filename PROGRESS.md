@@ -129,3 +129,6 @@
 - [x] Bloqueo sin hypridle, modo avión que sobrevive al reinicio y touchpad que sigue apagado tras una recarga.
 - [x] Vista general: elegir (tecla, clic o flechas) el escritorio en el que ya se está solo la cierra; con `workspace_back_and_forth` saltaba al anterior.
 - [x] Avisos de Bluetooth en orden tras un corte rápido y carátulas caídas reintentadas cada 10 s en la tarjeta de música.
+- [x] Teclas de brillo: vuelven a repetirse al mantenerlas pulsadas (se perdió al convertir `binde` a Lua).
+- [x] PipeWire espera a la sesión (3 s como mucho) antes de arrancar: sin ella, polkit le negaba la prioridad de tiempo real en
+      todos los arranques. Probado con unidades temporales; falta confirmarlo tras reiniciar con `journalctl -b -u rtkit-daemon`.

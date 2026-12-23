@@ -17,11 +17,11 @@ local scriptsDir = require("configs.Paths").scripts
 
 local Touchpad_Device = "msnb0001:00-06cb:7e7e-touchpad" -- nombre real (hyprctl devices)
 
-hl.bind("xf86MonBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --dec"), { description = "screen brightness down" })
+hl.bind("xf86MonBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --dec"), { repeating = true, description = "screen brightness down" })
 
 -- decrease monitor brightness
 
-hl.bind("xf86MonBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --inc"), { description = "screen brightness up" })
+hl.bind("xf86MonBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --inc"), { repeating = true, description = "screen brightness up" })
 
 -- increase monitor brightness
 
