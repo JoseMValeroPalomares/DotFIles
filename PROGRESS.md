@@ -137,3 +137,4 @@
 - [x] Enlaces de tmux (C-a u): los que acaban en paréntesis, como los de Wikipedia, ya no lo pierden.
 - [x] RofiBeats avisa si una emisora no se puede reproducir.
 - [x] Emisoras de RofiBeats: fuera tres que ya no funcionan y directo actual de Lofi Girl.
+- [x] yazi abre los textos con nano si no hay $EDITOR (en C-a e intentaba usar vi, que no está instalado).

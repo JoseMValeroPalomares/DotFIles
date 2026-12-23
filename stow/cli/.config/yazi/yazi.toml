@@ -9,3 +9,8 @@ show_symlink = true
 [preview]
 max_width = 1200
 max_height = 1200
+
+# Los textos se abren con $EDITOR; si no está definido (ventana flotante de tmux, lanzador), con nano:
+# yazi usaría vi, que no está instalado, y no se abrirían.
+[opener]
+edit = [{ run = "${EDITOR:-nano} %s", desc = "$EDITOR", block = true, for = "unix" }]
