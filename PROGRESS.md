@@ -120,3 +120,8 @@
 - [x] Botón «Atrás» en los submenús (`scripts/rofi_atras.sh`): RofiBeats, Ajustes rápidos y los menús que abre.
 - [x] SwayNC con el mismo estilo y más transparente. Super+I abre el panel del fondo animado.
 - [x] Las capturas de rofi y swaync son montajes con contenido de ejemplo: el repo es público.
+
+## 2026-12-23 — repaso de estabilidad del escritorio
+
+- [x] Mismos arreglos que en `~/.config`: órdenes de Waybar con sintaxis Lua, sensor de temperatura por nombre y ocho guiones de Hyprland.
+- [ ] `scripts/MediaCtrl.sh` y `scripts/ThinkingMode.sh` del sistema llevan mejoras anteriores que el repo no tiene.
