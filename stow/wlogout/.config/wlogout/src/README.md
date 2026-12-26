@@ -9,9 +9,11 @@
    En vertical, si la celda de destino está vacía, va al botón más cercano a la izquierda (en Suspend, ↑ va a Logout).
 2. **Sin celda fantasma.** El original creaba las 6 celdas de la rejilla 3×2 con solo 5 botones,
    leía `buttons[5]` fuera de rango y daba `Gtk-CRITICAL`.
-3. **Abre unos 20 ms antes (90 → 68 ms sin carga), con el mismo aspecto.** El descodificador de imágenes (glycin) arranca en otro hilo
-   mientras GTK se inicia, y en el primer fotograma no se pintan las tarjetas: `style.css` las tiene ahí a opacidad 0.
+3. **Primer fotograma sin tarjetas.** `style.css` las tiene ahí a opacidad 0, así que no se pintan y el fondo sale antes.
    Si algún día se quita la animación `rise`, solo saldrían un fotograma más tarde.
+
+**No precargar los iconos en otro hilo** (se hizo del 23 al 26 de diciembre de 2026 para ganar ~10 ms): choca con `gtk_init`
+dentro de GIO (`g_vfs_get_default` contra el cerrojo de módulos) y wlogout se queda colgado sin ventana, sobre todo en frío.
 
 Recompilar (por ejemplo, tras actualizar GTK): `~/.config/wlogout/src/build.sh`
 
