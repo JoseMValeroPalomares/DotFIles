@@ -16,16 +16,6 @@ hl.window_rule({
     workspace = 8,
 })
 
--- Spotify al Escritorio 9
-
-hl.window_rule({
-    name  = "workspace_6_9",
-    match = {
-        class = "Spotify",
-    },
-    workspace = 6,
-})
-
 -- Calculadora flotante y centrada
 
 hl.window_rule({
