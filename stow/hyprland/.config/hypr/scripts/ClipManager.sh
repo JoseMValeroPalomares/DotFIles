@@ -19,7 +19,7 @@ while true; do
             -kb-custom-1 "Control-Delete" \
             -kb-custom-2 "Alt-Delete" \
             -display-columns 2 -display-column-separator $'\t' \
-            -config $rofi_theme < <(cliphist list) \
+            -config "$rofi_theme" < <(cliphist list) \
 			-mesg "$msg" 
     )
 

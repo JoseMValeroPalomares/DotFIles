@@ -67,6 +67,14 @@ pidof rofi >/dev/null && pkill -x rofi && sleep 0.1
 
 original_kitty_config_content_backup=$(cat "$kitty_config")
 
+# Si cierran el script a media prueba (apagado, cierre de sesión), se recupera el tema de antes
+restore_on_signal() {
+  echo "$original_kitty_config_content_backup" >"$kitty_config"
+  for pid_kitty in $(pidof kitty); do kill -SIGUSR1 "$pid_kitty"; done
+  exit 1
+}
+trap restore_on_signal HUP INT TERM
+
 mapfile -t available_theme_names < <(find "$kitty_themes_DiR" -maxdepth 1 -name "*.conf" -type f -printf "%f\n" | sed 's/\.conf$//' | sort)
 
 if [ ${#available_theme_names[@]} -eq 0 ]; then
