@@ -22,6 +22,9 @@ if ! awww query &>/dev/null; then
   for _ in {1..20}; do awww query &>/dev/null && break; sleep 0.1; done
 fi
 
+outer_cmd="$HOME/.local/bin/outer-fondo"   # «Párate a mirar»: se para antes de cambiar
+[[ -x "$outer_cmd" ]] && "$outer_cmd" off
+
 awww img -o "$focused_monitor" "$random_pic" "${AWWW_PARAMS[@]}"
 
 # WallustSwww.sh termina cuando las plantillas ya están escritas

@@ -10,6 +10,11 @@ confirm_theme="$HOME/.config/rofi/config-wallpaper-confirm.rasi"
 iDIR="$HOME/.config/swaync/images"
 live_state="$HOME/.config/hypr/UserConfigs/LiveWallpaper" # lo lee configs/Startup_Apps.lua
 wallust_fixed="$HOME/.config/hypr/UserConfigs/WallustFixed" # existe = tema fijo; lo respeta WallustSwww.sh
+# Fondo animado «Párate a mirar» (~/Projects/outer-wallpaper): una entrada más del menú. outer-fondo
+# lo enciende/apaga entero (servicios incluidos) para que nunca haya dos procesos peleándose por awww.
+outer_dir="$HOME/Projects/outer-wallpaper"
+outer_cmd="$HOME/.local/bin/outer-fondo"
+outer_still="$outer_dir/cache/frames/eDP-1/paso_20.png"   # un fotograma fijo: miniatura y colores de wallust
 
 # Transición de awww
 AWWW_PARAMS=(--transition-fps 60 --transition-type any --transition-duration 2 --transition-bezier ".43,1.19,1,.4")
@@ -45,6 +50,16 @@ RANDOM_PIC="${PICS[RANDOM % ${#PICS[@]}]}"
 ensure_thumbs "${PICS[@]}"
 random_thumb="$THUMB_DIR/_aleatorio.jpg"
 labeled_thumb "$RANDOM_PIC" "Aleatorio" "$random_thumb"
+outer_thumb="$THUMB_DIR/_parate-a-mirar.jpg"
+if [[ -x "$outer_cmd" && -f "$outer_still" && ! "$outer_thumb" -nt "$outer_still" ]]; then
+  labeled_thumb "$outer_still" "Párate a mirar" "$outer_thumb"
+fi
+has_outer=0; [[ -x "$outer_cmd" && -s "$outer_thumb" ]] && has_outer=1
+outer_menu="$HOME/.local/bin/outer-menu"   # su apartado propio: versiones, eventos, fechas, interruptores, estado
+outer_ajustes="$THUMB_DIR/_parate-a-mirar-ajustes.jpg"
+if (( has_outer )) && [[ -x "$outer_menu" && ! "$outer_ajustes" -nt "$outer_still" ]]; then
+  labeled_thumb "$outer_still" "Ajustes de Outer…" "$outer_ajustes"
+fi
 
 # Casilla del modo: candado y estado, generada una vez por estado. Imprime su ruta.
 mode_tile() {
@@ -61,10 +76,14 @@ mode_tile() {
   printf '%s' "$out"
 }
 
-# Fila 0 = aleatorio; fila 1 = modo; fila N = PICS[N-2]. Los nombres no se ven (más fondos a la vista) pero se puede buscar por ellos.
+# Fila 0 = aleatorio; fila 1 = modo; filas 2 y 3 = «Párate a mirar» y sus ajustes (si está instalado);
+# después, PICS[N-FIRST_PIC]. Los nombres no se ven (más fondos a la vista) pero se puede buscar por ellos.
+FIRST_PIC=$(( 2 + 2 * has_outer ))
 menu() {
   printf '%s\0icon\x1f%s\n' "aleatorio random" "$random_thumb"
   printf '%s\0icon\x1f%s\n' "tema fijo modo colores wallust" "$(mode_tile)"
+  (( has_outer )) && printf '%s\0icon\x1f%s\n' "parate a mirar animado outer" "$outer_thumb" \
+    "ajustes parate a mirar outer menu" "$outer_ajustes"
   local pic_path
   for pic_path in "${PICS[@]}"; do
     printf '%s\0icon\x1f%s/%s.jpg\n' "${pic_path##*/}" "$THUMB_DIR" "${pic_path//\//#}"   # = thumb_path, sin subproceso
@@ -114,6 +133,7 @@ apply_video_wallpaper() {
 }
 
 apply_selection() {
+  [[ -x "$outer_cmd" ]] && "$outer_cmd" off   # antes de nada: lo nuestro se para (y no vuelve al reiniciar)
   remember_wallpaper_type "$1"
   if [[ "${1,,}" =~ $video_re ]]; then
     apply_video_wallpaper "$1"
@@ -150,8 +170,19 @@ current_wallpaper() {
     index(l, mon ": ") == 1 && l ~ /image: / { sub(/^.*image: /, "", l); print l; exit }'
 }
 
+# «Párate a mirar»: lo enciende outer-fondo (si falla, vuelve solo al fondo anterior) y toma los colores de un fotograma
+apply_outer() {
+  pkill -x 'mpvpaper|swaybg|hyprpaper'
+  rm -f "$live_state"
+  ensure_awww
+  "$outer_cmd" on || return 1
+  "$SCRIPTSDIR/WallustSwww.sh" "$outer_still"
+  "$SCRIPTSDIR/Refresh.sh"
+}
+
 # Prueba: solo la imagen, con transición corta y sin tocar colores (si te la quedas, se aplica entera)
 preview() {
+  [[ -x "$outer_cmd" ]] && "$outer_cmd" pausa   # que rotar.sh no la tape a los 30 s
   ensure_awww
   awww img -o "$focused_monitor" "$1" "${PREVIEW_PARAMS[@]}"
 }
@@ -167,6 +198,15 @@ ask_keep() {
     2) echo other ;;
     *) echo revert ;;   # «Volver al anterior» o Esc
   esac
+}
+
+# Tras una prueba: el fondo de antes (si era «Párate a mirar», se reanuda)
+restore_previous() {
+  if [[ -x "$outer_cmd" && "$("$outer_cmd" estado)" == pausado ]]; then
+    "$outer_cmd" on
+  elif [[ -n "$previous" ]]; then
+    preview "$previous"
+  fi
 }
 
 # Texto con marcado: escapar & < > (\& porque en bash 5.2 & = texto encontrado)
@@ -192,10 +232,18 @@ while true; do
     continue
   fi
 
+  if (( has_outer && row == 2 )); then  # «Párate a mirar» (no tiene prueba ni «solo colores»: se pone entero)
+    apply_outer
+    exit 0
+  fi
+  if (( has_outer && row == 3 )); then  # sus ajustes: su propio menú (mismo estilo de rofi)
+    exec "$outer_menu"
+  fi
+
   if (( row == 0 )); then
     selected_file="$RANDOM_PIC"
   else
-    selected_file="${PICS[row - 2]}"
+    selected_file="${PICS[row - FIRST_PIC]}"
   fi
 
   if (( code == 11 )); then            # Ctrl+Intro: solo los colores
@@ -225,14 +273,14 @@ while true; do
       apply_selection "$selected_file"
       exit 0 ;;
     colors)
-      [[ -n "$previous" ]] && preview "$previous"
+      restore_previous
       apply_colors "$selected_file"
       exit 0 ;;
     other)
-      [[ -n "$previous" ]] && preview "$previous"
+      restore_previous
       selected_row=$row ;;
     revert)
-      [[ -n "$previous" ]] && preview "$previous"
+      restore_previous
       exit 0 ;;
   esac
 done
