@@ -104,6 +104,8 @@ class Tarjetas:
         win.set_default_size(1, ALTO)
         raton = Gtk.EventControllerMotion()
         raton.connect("enter", lambda *_: self.en_tarjeta(True))
+        # Si se ocultó con el ratón dentro (un botón que cierra), GTK no repite el «enter» al reabrirla: vale también el movimiento
+        raton.connect("motion", lambda *_: None if self.dentro else self.en_tarjeta(True))
         raton.connect("leave", lambda *_: self.en_tarjeta(False))
         win.add_controller(raton)
         win.connect("map", lambda _w: GLib.idle_add(self.region) and None)
