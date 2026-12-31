@@ -1,0 +1,11 @@
+[Unit]
+Description=Analizador de audio para la barra de Spotify
+Requires=spotify-espectro.socket
+
+[Service]
+ExecStart=%h/.config/spicetify/espectro/espectro
+MemoryMax=48M
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+LockPersonality=yes
+MemoryDenyWriteExecute=yes

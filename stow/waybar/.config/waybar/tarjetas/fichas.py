@@ -431,7 +431,7 @@ class Sonido(Ficha):
         self.b_mic.get_child().set_label("\U000F036D" if mic_mudo else "\U000F036C")
         for f, callado in ((self.f_vol, mudo), (self.f_mic, mic_mudo)):
             (f.add_css_class if callado else f.remove_css_class)("callado")
-        if salidas != getattr(self, "visto", None):
+        if salidas and salidas != getattr(self, "visto", None):  # al cambiar de perfil no hay ninguna un instante: que la tarjeta no encoja y crezca
             self.visto = salidas
             vaciar(self.salidas)
             for nombre, texto, puesto in salidas:

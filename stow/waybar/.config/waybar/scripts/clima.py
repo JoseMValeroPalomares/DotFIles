@@ -9,6 +9,8 @@ Además escribe ~/.cache/.weather_cache, el texto del tiempo de hyprlock.
   clima.py --vista horas   el tooltip muestra las próximas horas
   clima.py --vista dias    el tooltip muestra los próximos días
 """
+import fcntl
+import http.client
 import json
 import os
 import re
@@ -129,21 +131,30 @@ def escribir(ruta, texto):
 def descargar():
     with urllib.request.urlopen(URL, timeout=8) as r:
         datos = json.load(r)
+    if not all(datos.get(k) for k in ("current", "hourly", "daily")):
+        raise ValueError("respuesta incompleta")
     datos["obtenido"] = time.time()
-    CACHE.mkdir(parents=True, exist_ok=True)
     escribir(DATOS, json.dumps(datos))
     return datos
 
 
 def obtener(forzar):
-    """Devuelve (datos, sin_conexion)."""
+    """Devuelve (datos, sin_conexion). Con dos monitores hay dos clima.py a la vez: el segundo espera al primero
+    y usa lo que acaba de bajar, en vez de pedirlo otra vez."""
+    inicio = time.time()
     cache = leer_cache()
-    if cache and not forzar and time.time() - cache.get("obtenido", 0) < TTL:
+    if cache and not forzar and inicio - cache.get("obtenido", 0) < TTL:
         return cache, False
-    try:
-        return descargar(), False
-    except (OSError, ValueError):
-        return cache, True
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with open(CACHE / "cerrojo", "w") as cerrojo:
+        fcntl.flock(cerrojo, fcntl.LOCK_EX)
+        nueva = leer_cache()
+        if nueva and nueva.get("obtenido", 0) >= inicio:
+            return nueva, False
+        try:
+            return descargar(), False
+        except (OSError, ValueError, http.client.HTTPException):
+            return cache, True
 
 
 def visible(linea):

@@ -4,7 +4,7 @@ Name=Spotify
 GenericName=Music Player
 Icon=spotify-client
 TryExec=spotify
-Exec=spotify --ozone-platform=wayland --enable-features=UseOzonePlatform,WebRTCPipeWireCapturer --uri=%u
+Exec=env MALLOC_ARENA_MAX=2 spotify --ozone-platform=wayland --enable-features=UseOzonePlatform,WebRTCPipeWireCapturer --uri=%u
 Terminal=false
 MimeType=x-scheme-handler/spotify;
 Categories=Audio;Music;Player;AudioVideo;

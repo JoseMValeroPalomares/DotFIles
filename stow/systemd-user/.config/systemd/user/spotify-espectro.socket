@@ -1,0 +1,9 @@
+[Unit]
+Description=Puerto local del espectro de Spotify (arranca el analizador bajo demanda)
+
+[Socket]
+ListenStream=127.0.0.1:47800
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target
