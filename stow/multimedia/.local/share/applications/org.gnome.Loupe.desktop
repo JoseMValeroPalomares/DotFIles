@@ -103,7 +103,7 @@ Comment[ug]=سۈرەتنى كۆرسىتىپ ۋە تەھرىرلەيدۇ
 Comment[uk]=Перегляд і редагування зображень
 Comment[zh_CN]=查看和编辑图像
 Comment=View and edit images
-Exec=/home/jose/.local/bin/en-intel /usr/bin/loupe %U
+Exec=/home/jose/.local/bin/en-intel env LD_PRELOAD=/home/jose/.local/share/loupe-suave/loupe-suave.so /usr/bin/loupe %U
 Icon=org.gnome.Loupe
 DBusActivatable=false
 Terminal=false

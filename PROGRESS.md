@@ -140,3 +140,10 @@
 - [x] yazi abre los textos con nano si no hay $EDITOR (en C-a e intentaba usar vi, que no está instalado).
 - [x] Thunar: las sumas sha1/sha256/md5 vuelven a abrirse (yad no tiene --info) y el nombre del archivo ya no puede ejecutar órdenes.
 - [x] Menús más rápidos sin cambios visuales: wlogout (−22 ms), atajos (−10), ajustes rápidos (−8) y buscar (−5), medido alternando antes y después; menos subprocesos en las listas de RofiBeats.
+
+## 2026-12-31 — vídeos en bucle y zoom de imágenes
+
+- [x] mpv: un vídeo solo se repite; con `L` se quita el bucle y se cierra al acabar (antes quedaba la ventana vacía por el
+      `idle=yes` de su modo pseudo-gui). Música y varios vídeos a la vez: sin bucle, se cierra al terminar.
+- [x] Loupe ampliaba a bloques por encima del 100 %: `loupe-suave.c` (LD_PRELOAD) le pone filtro lineal. Al 100 % o menos,
+      capturas idénticas a las de antes; la NVIDIA sigue dormida. Deshacer: `~/backups/video-e-imagenes-2026-12-31/deshacer.sh`.
