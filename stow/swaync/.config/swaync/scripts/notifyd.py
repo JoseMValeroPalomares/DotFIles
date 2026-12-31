@@ -334,9 +334,9 @@ class Messages:
 
     def now_playing(self, title, artist, cover=None):
         # Misma clave que MediaCtrl.sh: los avisos de música se sustituyen entre sí en vez de apilarse
-        body = escape_markup(title) + (f" · {escape_markup(artist)}" if artist else "")
-        self.send("Música", "Reproduciendo", body, icon="music", urgency=Notifier.LOW, key="media", transient=True,
-                  image=cover)
+        # El título de un aviso va tal cual; el cuerpo admite marcado y hay que escaparlo
+        self.send("Música", title, escape_markup(artist) or "Reproduciendo", icon="music", urgency=Notifier.LOW,
+                  key="media", transient=True, image=cover)
 
     def service_failed(self, unit, scope):
         scope_flag = "--user " if scope == "user" else ""

@@ -41,8 +41,11 @@ if [[ ! -s "$file" ]]; then
     exit 1
 fi
 wl-copy -t text/uri-list "file://$file"   # se puede pegar en Discord, Thunar…
+mini="${XDG_RUNTIME_DIR:-/tmp}/grabacion-mini.png"      # un fotograma para el aviso; si falla, sale sin él
+rm -f "$mini"
+timeout 5 ffmpeg -v error -y -i "$file" -frames:v 1 -vf "scale=550:-2" "$mini" </dev/null 2>/dev/null
 case "$(timeout 10 notify-send -t 10000 -h "$TAG" -i "$iDIR/picture.png" -A abrir=Abrir -A borrar=Borrar \
-    "Grabación guardada" "$(du -h "$file" | cut -f1) · copiada para pegar")" in
+    "Grabación guardada" "$(du -h "$file" | cut -f1) · copiada para pegar<img src=\"$mini\" alt=\"\"/>")" in
     abrir) xdg-open "$file" >/dev/null 2>&1 & ;;
     borrar) rm -f "$file" ;;
 esac

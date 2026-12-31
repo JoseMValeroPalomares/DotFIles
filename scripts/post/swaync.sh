@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# SwayNC: iconos con los colores de wallust, avisos del sistema y sin duplicados de otras apps
+# SwayNC: iconos, tipos de aviso, avisos del sistema y sin duplicados de otras apps
 
 post_swaync() {
     run "$HOME/.config/swaync/scripts/gen-icons.py" --force
+    run make -s -C "$HOME/.config/swaync/tipos" || {
+        log_warn "La compilación falló: swaync funciona igual, con el mismo diseño para todos los avisos"
+        mark err "swaync: compilación de los tipos de aviso"
+    }
     # notifyd avisa de red y Bluetooth con el mismo estilo que el resto: se apagan los avisos propios
     if ! { run gsettings set org.gnome.nm-applet disable-connected-notifications true &&
         run gsettings set org.gnome.nm-applet disable-disconnected-notifications true &&

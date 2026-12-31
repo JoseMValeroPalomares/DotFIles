@@ -284,32 +284,34 @@ class Icons(unittest.TestCase):
         known = {name.split("/")[1] for name in gi.ICONS}
         self.assertEqual(used - known, set())
 
-    def test_accent_is_legible_on_any_palette(self):
-        palettes = [
-            {"background": "#0d1321", "foreground": "#dfe7f5", "color12": "#3a6ea5", "color13": "#5fa8d3"},
-            {"background": "#171718", "foreground": "#E6CED3", "color12": "#52576C", "color14": "#B77381"},
-            {"background": "#111111", "foreground": "#eeeeee", "color12": "#555555", "color13": "#333335"},
-        ]
-        for palette in palettes:
-            colors, bg = gi.roles(palette)
-            for role, color in colors.items():
-                self.assertGreaterEqual(gi.contrast(color, bg), 4.5, f"{role} en {palette['background']}")
+    def test_glyphs_are_legible_on_every_tile(self):
+        # La chapa más clara posible es la del tono puro (sistema.aviso, sistema.peligro)
+        import re
+        css = (ROOT.parent / "style.css").read_text()
+        tone = lambda name: re.search(rf"\.notification\.{name}\b[^{{]*\{{ --tono: (#[0-9a-f]{{6}})", css).group(1)
+        def light(color):
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        tiles = {"ok": tone("bien"), "warn": tone("aviso"), "danger": tone("peligro"), "muted": tone("apagado")}
+        for role, tile in tiles.items():
+            self.assertGreaterEqual((light(gi.ROLES[role]) + 0.05) / (light(tile) + 0.05), 3, role)
 
-    def test_warm_wallpaper_does_not_tint_the_icons(self):
-        warm = {"background": "#2a1a10", "foreground": "#f5d9b8", "color12": "#CA9681"}
-        colors, bg = gi.roles(warm)
-        self.assertEqual(bg, gi.GLASS)
-        r, g, b = gi.to_rgb(colors["accent"])
-        self.assertLess(r - b, 40)
-        self.assertEqual(colors["muted"], gi.mix(gi.INK, gi.GLASS, 0.30))
-
-    def test_missing_colors_file_uses_defaults(self):
-        original = gi.COLORS
-        gi.COLORS = Path("/nonexistent/colors.css")
-        try:
-            self.assertEqual(gi.read_palette(), gi.DEFAULT_PALETTE)
-        finally:
-            gi.COLORS = original
+    def test_every_icon_has_a_type(self):
+        """Un icono sin línea en tipos.conf saldría con la tarjeta común."""
+        from fnmatch import fnmatch
+        patterns = []
+        for line in (ROOT.parent / "tipos/tipos.conf").read_text().splitlines():
+            if ":" in line and not line.startswith("#"):
+                filters = dict(f.split("=") for f in line.split(":", 1)[1].split())
+                if set(filters) == {"icono"}:
+                    patterns += filters["icono"].split(",")
+        # Estos los reconoce por la clave o la aplicación
+        by_key = ("volume-", "microphone", "brightness-", "music", "headphones")
+        for name in gi.ICONS:
+            icon = name.split("/")[1]
+            if not icon.startswith(by_key):
+                self.assertTrue(any(fnmatch(icon, p) for p in patterns), icon)
 
 
 class FakeBus:

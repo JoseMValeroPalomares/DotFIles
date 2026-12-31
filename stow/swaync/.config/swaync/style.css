@@ -87,27 +87,41 @@ scrollbar slider {
 scrollbar.overlay-indicator:not(.hovering) slider { min-width: 3px; background: alpha(@ink, 0.18); }
 scrollbar slider:hover { background: alpha(@ink, 0.4); }
 
-/* ── Tarjeta de notificación (común) ────────────────────── */
+/* ── Avisos: lo común ───────────────────────────────────── */
+/* El tipo y el tono los pone tipos/tipos.so según tipos/tipos.conf (p. ej. .notification.sistema.aviso).
+ * El tipo decide la forma; el tono, los colores --tono (chapas y barras) y --claro (bordes, botón principal).
+ * Sin esa biblioteca todos los avisos salen con el estilo común de esta sección. */
+.notification {
+  --tono: @color13;
+  --claro: @color15;
+  --radio: 18px;
+  --chapa: linear-gradient(to bottom, color-mix(in srgb, #1a1e26 40%, var(--tono)), color-mix(in srgb, #14171e 60%, var(--tono)));
+  --chapa-filo: inset 0 0 0 1px color-mix(in srgb, var(--claro) 40%, transparent), inset 0 1px 0 alpha(white, 0.10);
+}
+.notification.bien    { --tono: #458856; --claro: #9bd8a5; }
+.notification.aviso   { --tono: #a2681c; --claro: #f2b25c; }
+.notification.peligro,
+.notification.critical { --tono: #b04a3e; --claro: #ff938c; }
+.notification.apagado { --tono: #4a5160; --claro: #a3aebd; }
+
 .notification-row { background: none; outline: none; }
 .notification-row:focus { background: none; }
-
 .notification-row .notification-background { padding: 4px 8px; }
 
 .notification {
   background: @card;
   border: 1px solid @stroke;
-  border-radius: var(--radius);
+  border-radius: var(--radio);
   padding: 0;
   box-shadow: none;
   transition: background-color var(--t-fast) var(--ease),
               border-color var(--t-fast) var(--ease);
 }
-
 .notification .notification-default-action {
   background: transparent;
   border: none;
-  border-radius: var(--radius);
-  padding: 10px 12px;
+  border-radius: var(--radio);
+  padding: 12px 14px;
   color: @text;
 }
 .notification .notification-default-action:hover { background: alpha(@ink, 0.04); }
@@ -115,12 +129,11 @@ scrollbar slider:hover { background: alpha(@ink, 0.4); }
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
-
 .notification .notification-content { background: transparent; padding: 0; }
 
 .notification .image {
   -gtk-icon-size: var(--notification-icon-size);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   margin: 0;    /* sin márgenes: swaync escala image-data (avatares de Discord en Zen) al tamaño
                    del widget margen incluido, y con margen lateral la imagen sale deformada */
 }
@@ -130,41 +143,31 @@ scrollbar slider:hover { background: alpha(@ink, 0.4); }
   -gtk-icon-shadow: 0 1px 3px alpha(black, 0.6);
   margin: 0;
 }
-
 .notification .text-box label { filter: none; }
 
-.notification .summary {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: @text;
-}
+.notification .summary { font-size: 14px; font-weight: 700; color: @text; }
 .notification .time {
   font-size: 11px;
   color: @text-faint;
   margin-right: 28px;           /* deja hueco al botón de cerrar */
 }
-.notification .body {
-  font-size: 12.5px;
-  color: @text-muted;
-  margin-top: 2px;
-}
-.notification .body-image {
-  margin-top: 8px;
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-}
+.notification .body { font-size: 12.5px; color: @text-muted; margin-top: 2px; }
+.notification .body-image { margin-top: 4px; border-radius: 12px; background-color: transparent; }
 
-/* Barra de progreso (OSD de volumen/brillo con int:value) */
-.notification progressbar { margin-top: 8px; }
+/* Barra: un hueco y su relleno, como los deslizadores del panel */
+.notification progressbar { margin: 2px 0 0 0; }
 .notification progressbar trough {
-  min-height: 6px;
+  min-height: 8px;
+  border: none;
   border-radius: 99px;
-  background: alpha(@ink, 0.12);
+  background: #07080a;
+  box-shadow: inset 0 0 0 1px alpha(@ink, 0.12);
 }
 .notification progressbar progress {
-  min-height: 6px;
+  min-height: 8px;
+  border: none;
   border-radius: 99px;
-  background: @accent;
+  background: linear-gradient(to right, var(--tono), var(--claro));
 }
 
 /* Botón de cerrar */
@@ -174,103 +177,180 @@ scrollbar slider:hover { background: alpha(@ink, 0.4); }
   padding: 0;
   margin: 8px 8px 0 0;
   border-radius: 99px;
-  background: alpha(@ink, 0.08);
-  color: @text-muted;
+  background: #2a2f39;
+  color: @text;
   border: none;
   box-shadow: none;
 }
-.close-button:hover { background: alpha(@danger, 0.85); color: @glass; }
+.close-button:hover { background: @danger; color: @glass; }
 
-/* Acciones alternativas */
-.notification .notification-alt-actions {
-  background: none;
-  padding: 0 8px 8px 8px;
-  border-top: 1px solid @stroke;
-}
-.notification .notification-action { margin: 8px 4px 0 4px; padding: 0; }
+/* Botones: el primero es la acción principal */
+.notification .notification-alt-actions { background: none; padding: 0 12px 12px 12px; border: none; }
+.notification .notification-action { margin: 0 2px; padding: 0; min-width: 0; }
 .notification .notification-action > button {
   min-height: 30px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 12px;
   font-weight: 600;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
+  background: linear-gradient(to bottom, #232833, #1a1e26);
+  border: 1px solid alpha(@ink, 0.08);
 }
+.notification .notification-action > button label { font-size: 12px; font-weight: 600; }
 .notification .notification-action > button:hover {
-  background: linear-gradient(to bottom, alpha(@ink, 0.20), alpha(@ink, 0.13));
-  border-color: alpha(@color15, 0.38);
+  background: linear-gradient(to bottom, #2d3441, #232833);
+  border-color: color-mix(in srgb, var(--claro) 45%, transparent);
 }
+.notification .notification-action:first-child > button {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--claro) 82%, white), var(--claro));
+  border-color: transparent;
+  color: #0b0b0e;
+}
+.notification .notification-action:first-child > button:hover { background: color-mix(in srgb, var(--claro) 68%, white); }
+/* En los errores, el rojo del botón de apagar */
+.notification.peligro .notification-action:first-child > button,
+.notification.critical .notification-action:first-child > button {
+  background: linear-gradient(to bottom, #a5483c, #7e2f2b);
+  border-color: alpha(@ink, 0.14);
+  color: #ffffff;
+}
+.notification.peligro .notification-action:first-child > button:hover,
+.notification.critical .notification-action:first-child > button:hover { background: #b04f42; border-color: var(--claro); }
 
 /* Respuesta en línea */
-.notification .inline-reply { margin-top: 8px; }
+.notification .inline-reply { margin-top: 4px; }
 .notification .inline-reply-entry {
-  background: alpha(@glass, 0.5);
+  background: #07080a;
   color: @text;
   caret-color: @accent;
-  border: 1px solid @stroke;
-  border-radius: var(--radius-sm);
-  padding: 4px 8px;
+  border: 1px solid alpha(@ink, 0.12);
+  border-radius: 10px;
+  padding: 4px 10px;
 }
-.notification .inline-reply-button { margin-left: 6px; border-radius: var(--radius-sm); }
+.notification .inline-reply-button { margin-left: 6px; border-radius: 10px; }
 .notification .inline-reply-button:disabled { background: transparent; color: @text-faint; }
 
-/* Urgencias */
-.notification.low { border-color: alpha(@ink, 0.06); }
-.notification.low .summary { color: @text-muted; }
-.notification.critical {
-  border-color: alpha(@danger, 0.65);
-  background-image: linear-gradient(to right, alpha(@danger, 0.10), alpha(@danger, 0.03));
-}
-.notification.critical .summary { color: @danger; }
-
-/* ── Notificaciones flotantes ───────────────────────────── */
-/* Acento más claro para que destaque sobre el fondo oscuro */
-@define-color accent-hi   mix(@accent, @ink, 0.35);
-@define-color surface-hi  alpha(mix(@glass, @ink, 0.05), 0.80);   /* avisos: aquí el cristal no llega, más opaco */
-
-/* Hueco con el borde derecho (49 px) y con la tarjeta de arriba */
-.floating-notifications .notification-row .notification-background { padding: 6px 49px 4px 10px; }
-/* Desplaza la pila: 30 px más abajo */
-.floating-notifications > * { margin-top: 30px; }
+/* ── Avisos: en pantalla ────────────────────────────────── */
+/* La misma superficie que los menús y las tarjetas de la barra. Más transparente: bajar los 0.94. */
+.floating-notifications .notification-row .notification-background { padding: 4px 49px 8px 10px; }  /* derecha: hueco con el borde; el resto deja sitio a la sombra */
+.floating-notifications > * { margin-top: 30px; }   /* la pila, 30 px más abajo */
 
 .floating-notifications .notification {
-  background-color: @surface-hi;
-  background-image: linear-gradient(to bottom, alpha(@ink, 0.05), alpha(@ink, 0.0) 60%);
-  border: 1px solid alpha(@ink, 0.14);
-  border-radius: var(--radius);
-  /* franja de acento a la izquierda + brillo superior + sombra */
-  box-shadow: inset 3px 0 0 @accent-hi,
-              inset 0 1px 0 alpha(@ink, 0.08),
-              0 8px 22px alpha(black, 0.40);
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, alpha(#11141b, 0.94), alpha(#0b0b0e, 0.94));
+  border-color: color-mix(in srgb, var(--tono) 75%, transparent);
+  box-shadow: 0 2px 8px alpha(black, 0.45);   /* más grande se cortaría en el borde de la fila */
 }
-.floating-notifications .notification:hover {
-  border-color: alpha(@accent-hi, 0.60);
-  background-color: alpha(mix(@glass, @ink, 0.08), 0.84);
-}
-.floating-notifications .notification .notification-default-action { padding: 12px 12px 12px 15px; }
+.floating-notifications .notification:hover { border-color: var(--claro); }
 .floating-notifications .notification .notification-default-action:hover { background: transparent; }
-.floating-notifications .notification .image {
-  -gtk-icon-size: 46px;
-  border-radius: 12px;
-}
-.floating-notifications .notification .summary { font-size: 14px; font-weight: 700; color: @text; }
-.floating-notifications .notification .body { color: alpha(@ink, 0.80); }
-.floating-notifications .notification progressbar progress { background: @accent-hi; }
-.floating-notifications .notification .notification-action > button:hover {
-  background: alpha(@accent-hi, 0.22);
-  border-color: alpha(@accent-hi, 0.55);
+
+/* ── Avisos: por tipo ───────────────────────────────────── */
+/* Chapa: nuestros iconos son glifos sueltos y el cuadro de color lo pone el tipo */
+.notification.energia .image,
+.notification.conexion .image,
+.notification.archivo .image,
+.notification.agenda .image,
+.notification.sistema .image {
+  -gtk-icon-size: 24px;
+  padding: 10px;
+  background: var(--chapa);
+  box-shadow: var(--chapa-filo);
 }
 
-.floating-notifications .notification.low {
-  box-shadow: inset 3px 0 0 alpha(@ink, 0.30),
-              inset 0 1px 0 alpha(@ink, 0.06),
-              0 8px 22px alpha(black, 0.35);
+/* Volumen y brillo: glifo, nombre y valor en una línea; debajo, el deslizador */
+.notification.nivel .notification-default-action { padding: 11px 16px 13px 14px; }
+.notification.nivel .image { -gtk-icon-size: 22px; border-radius: 0; }
+.notification.nivel .text-box { margin-left: 10px; }
+.notification.nivel .summary { font-size: 13.5px; font-weight: 600; margin-right: 90px; }
+.notification.nivel .time { margin: 0; }
+.notification.nivel .body {
+  margin: -19px 0 0 80px;       /* sube a la línea del título; tipos.so lo alinea a la derecha */
+  font-size: 13.5px;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+  color: @text;
 }
+.notification.nivel.apagado .body { color: @text-muted; font-weight: 500; }
+
+/* Música: carátula grande y, de fondo, sus propios colores */
+.notification.musica .notification-default-action { padding: 10px 14px 10px 10px; }
+.notification.musica .image { -gtk-icon-size: 36px; padding: 10px; border-radius: 11px; background: var(--chapa); box-shadow: var(--chapa-filo); }
+.notification.musica.caratula .image { -gtk-icon-size: 64px; padding: 0; background: none; box-shadow: 0 3px 10px alpha(black, 0.5); }
+.notification.musica .text-box { margin-left: 14px; }
+.notification.musica .time { margin-right: 4px; }
+.notification.musica .summary { font-size: 15px; }
+.notification.musica .body { font-size: 13px; color: alpha(@ink, 0.86); }
+.floating-notifications .notification.musica.caratula {
+  background-image: linear-gradient(to right, alpha(#0b0b0e, 0.10), alpha(#0b0b0e, 0.40)), var(--caratula);
+  background-size: 100% 100%;
+  border-color: alpha(white, 0.20);
+}
+
+/* Mensajes: un bocadillo, con la cara de quien escribe */
+.notification.mensaje { border-radius: 6px 20px 20px 20px; }
+.notification.mensaje .image { border-radius: 99px; -gtk-icon-size: 46px; }
+.notification.mensaje .body { font-size: 13px; color: alpha(@ink, 0.92); }
+.floating-notifications .notification.mensaje {
+  background-image: linear-gradient(to bottom, alpha(mix(#14171e, @color13, 0.30), 0.95), alpha(mix(#14171e, @color13, 0.16), 0.95));
+}
+
+/* Batería: la barra es una pila con sus celdas */
+.notification.energia progressbar trough { min-height: 14px; border-radius: 6px; padding: 2px; }
+.notification.energia progressbar progress {
+  min-height: 10px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to right, transparent 0, transparent 24px, #07080a 24px, #07080a 26px),
+              linear-gradient(to bottom, var(--claro), color-mix(in srgb, var(--claro) 55%, var(--tono)));
+}
+
+/* Red y Bluetooth: una píldora */
+.notification.conexion { --radio: 32px; }
+.notification.conexion .notification-default-action { padding: 7px 20px 7px 7px; }
+.notification.conexion .image { border-radius: 99px; -gtk-icon-size: 22px; }
+
+/* Capturas y descargas: la miniatura manda */
+.notification.archivo .body-image { margin: 4px 0 0 0; box-shadow: 0 0 0 1px alpha(@ink, 0.12); }
+
+/* Panel: la chapa clara del día de hoy en el calendario de la barra */
+.notification.agenda .image {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--claro) 82%, white), var(--claro));
+  box-shadow: inset 0 1px 0 alpha(white, 0.45);
+  -gtk-icon-filter: brightness(0) opacity(0.88);
+}
+
+/* sus avisos traen hasta cuatro botones: más juntos para que quepan en una fila */
+.notification.agenda .notification-alt-actions { padding: 0 8px 10px 8px; }
+.notification.agenda .notification-action { margin: 0 1px; }
+.notification.agenda .notification-action > button { padding: 0 1px; }
+.notification.agenda .notification-action > button label { font-size: 11.5px; }
+
+/* Estado del sistema: si algo va mal, la tarjeta entera se tiñe */
+.notification.sistema.aviso .image,
+.notification.sistema.peligro .image,
+.notification.energia.peligro .image { background: linear-gradient(to bottom, var(--tono), color-mix(in srgb, var(--tono) 75%, black)); }
+.floating-notifications .notification.sistema.aviso,
+.floating-notifications .notification.sistema.peligro,
 .floating-notifications .notification.critical {
-  background-color: @surface-hi;
-  background-image: linear-gradient(to right, alpha(@danger, 0.14), alpha(@danger, 0.03));
-  border-color: alpha(@danger, 0.80);
-  box-shadow: inset 3px 0 0 @danger,
-              0 8px 22px alpha(black, 0.40),
-              0 0 14px alpha(@danger, 0.30);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--tono) 30%, transparent), transparent 75%),
+                    linear-gradient(to bottom, alpha(#11141b, 0.94), alpha(#0b0b0e, 0.94));
 }
+.notification.critical .summary { color: @danger; }
+.floating-notifications .notification.critical {
+  border-color: var(--claro);
+  box-shadow: 0 2px 8px alpha(black, 0.45), 0 0 9px alpha(#ff938c, 0.40);
+}
+
+/* Interruptores y confirmaciones: lo justo */
+.notification.ajuste { --radio: 14px; }
+.notification.ajuste .notification-default-action { padding: 9px 14px 10px 13px; }
+.notification.ajuste .image { -gtk-icon-size: 24px; border-radius: 0; }
+.notification.ajuste .summary { font-size: 13px; font-weight: 600; }
+.notification.ajuste .body { font-size: 12px; margin-top: 0; }
+
+/* Los cortos ocupan menos: se recogen hacia el borde de la pantalla */
+.floating-notifications .notification.nivel,
+.floating-notifications .notification.ajuste { margin-left: 45px; }
 
 /* ── Grupos ─────────────────────────────────────────────── */
 .notification-group { transition: opacity 200ms var(--ease); }

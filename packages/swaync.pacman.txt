@@ -7,3 +7,8 @@ librsvg
 pacman-contrib
 upower
 udisks2
+# tipos de aviso (se compila al instalar)
+gtk4
+gcc
+make
+pkgconf

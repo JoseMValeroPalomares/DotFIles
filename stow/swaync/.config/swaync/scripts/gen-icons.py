@@ -1,34 +1,26 @@
 #!/usr/bin/python3
-"""Genera los iconos de las notificaciones con la paleta de wallust.
+"""Genera los iconos de las notificaciones.
 
-Cada icono es una baldosa redondeada con un glifo de Material Design (Nerd Font),
-los mismos que usan Waybar y el panel de swaync. Los PNG se generan aquí y no se
-versionan: cambian con cada fondo. Los nombres de images/ e icons/ se mantienen
+Cada icono es un glifo de Material Design (Nerd Font), los mismos que usan Waybar y el
+panel de swaync, sin fondo: la chapa la dibuja style.css según el tipo de aviso. Los PNG se generan aquí y no se
+versionan. Los nombres de images/ e icons/ se mantienen
 para que los scripts de Hyprland no tengan que saber nada de esto.
 
 Uso: gen-icons.py [--force] [--out DIR]
 """
 import argparse
-import colorsys
 import hashlib
 import os
-import re
 import subprocess
 from pathlib import Path
 
 BASE = Path.home() / ".config/swaync"
-COLORS = Path.home() / ".config/waybar/wallust/colors-waybar.css"
-FONT = "JetBrainsMono Nerd Font"
+FONT = "JetBrainsMono Nerd Font Propo"    # Propo: el ancho del glifo es el suyo, así queda centrado
 SIZE = 128
 
-# Si wallust aún no ha corrido (primera instalación)
-DEFAULT_PALETTE = {"background": "#171718", "foreground": "#E6CED3", "color12": "#52576C"}
-
-# Neutros fijos, los mismos que @ink y @glass en style.css
-INK, GLASS = "#f2f4f7", "#12141a"
-
-# Colores con significado: no dependen del fondo para que un error siempre parezca un error
-FIXED_ROLES = {"ok": "#86dca3", "warn": "#f7c873", "danger": "#ff7f85"}
+# Casi blancos: van sobre la chapa, que pone el color. El matiz deja claro qué es un error
+# aunque style.css no sepa el tipo del aviso.
+ROLES = {"accent": "#f2f4f7", "muted": "#c3c9d2", "ok": "#d3f5da", "warn": "#ffe3b0", "danger": "#ffd9d5"}
 
 # nombre: (glifo, papel)
 ICONS = {
@@ -94,83 +86,20 @@ ICONS = {
 }
 
 
-def read_palette():
-    palette = dict(DEFAULT_PALETTE)
-    try:
-        text = COLORS.read_text()
-    except OSError:
-        return palette
-    palette.update(re.findall(r"@define-color\s+(\S+)\s+(#[0-9a-fA-F]{6})\s*;", text))
-    return palette
-
-
-def to_rgb(color):
-    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def to_hex(rgb):
-    return "#" + "".join(f"{round(c):02x}" for c in rgb)
-
-
-def mix(a, b, amount):
-    return to_hex(x + (y - x) * amount for x, y in zip(to_rgb(a), to_rgb(b)))
-
-
-def luminance(color):
-    def channel(c):
-        c /= 255
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = map(channel, to_rgb(color))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast(a, b):
-    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
-
-
-def soft_accent(palette, bg):
-    """El tono de color12, igual que el acento de style.css: saturación limitada para que un
-    fondo cálido no acabe en naranja, y aclarado hasta que destaque sobre el fondo."""
-    h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in to_rgb(palette["color12"])))
-    s = min(s, 0.15)
-    accent = palette["color12"]
-    while l < 0.9:
-        accent = to_hex(c * 255 for c in colorsys.hls_to_rgb(h, l, s))
-        if contrast(accent, bg) >= 6.5:
-            break
-        l += 0.02
-    return accent
-
-
-def roles(palette):
-    return {**FIXED_ROLES, "accent": soft_accent(palette, GLASS), "muted": mix(INK, GLASS, 0.30)}, GLASS
-
-
-def svg(glyph, role, role_color, bg):
-    # Baldosa tonal: fondo oscuro teñido del color del papel y glifo en ese color.
-    # Los errores van rellenos: con un fondo rojizo el tono solo no los distinguiría del acento.
-    if role == "danger":
-        top, bottom, ink, stroke = role_color, mix(role_color, bg, 0.20), bg, "#ffffff"
-    else:
-        top, bottom, ink, stroke = mix(bg, role_color, 0.34), mix(bg, role_color, 0.16), role_color, role_color
+def svg(glyph, color):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" viewBox="0 0 128 128">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient></defs>
-<rect x="3" y="3" width="122" height="122" rx="34" fill="url(#g)"/>
-<rect x="4" y="4" width="120" height="120" rx="33" fill="none" stroke="{stroke}" stroke-opacity=".28" stroke-width="2"/>
-<text x="64" y="93" font-family="{FONT}" font-size="74" text-anchor="middle" fill="{ink}">{chr(glyph)}</text>
+<text x="64" y="103" font-family="{FONT}" font-size="106" text-anchor="middle" fill="{color}">{chr(glyph)}</text>
 </svg>"""
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--force", action="store_true", help="regenera aunque la paleta no haya cambiado")
+    parser.add_argument("--force", action="store_true", help="regenera aunque no haya cambiado nada")
     parser.add_argument("--out", type=Path, default=BASE)
     args = parser.parse_args()
 
-    palette = read_palette()
-    colors, bg = roles(palette)
-    stamp = hashlib.sha256(repr(sorted(ICONS.items()) + sorted(colors.items()) + [bg]).encode()).hexdigest()
+    source = repr(sorted(ICONS.items()) + sorted(ROLES.items())) + svg(0x20, "") + FONT
+    stamp = hashlib.sha256(source.encode()).hexdigest()
     stamp_file = args.out / "icons/.palette"
     if not args.force and stamp_file.is_file() and stamp_file.read_text() == stamp:
         return
@@ -181,7 +110,7 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_suffix(".tmp.png")
         proc = subprocess.Popen(["rsvg-convert", "-o", str(tmp)], stdin=subprocess.PIPE)
-        proc.stdin.write(svg(glyph, role, colors[role], bg).encode())
+        proc.stdin.write(svg(glyph, ROLES[role]).encode())
         proc.stdin.close()
         jobs.append((proc, tmp, target))
     for proc, tmp, target in jobs:

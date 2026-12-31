@@ -15,7 +15,7 @@ file="$dir/Screenshot_${time}_${RANDOM}.png"
 TAG=string:x-canonical-private-synchronous:shot-notify
 
 # Notificación con botones; imprime la acción elegida (action1/action2) o nada
-# notify_actions <icono> <título> <texto> <botón1> <botón2>
+# notify_actions <icono> <título> <texto> <botón1> <botón2>; un <img src="…"/> en el texto sale como miniatura
 notify_actions() {
     timeout "$NOTIFY_TIME" notify-send -t $(( NOTIFY_TIME * 1000 )) -h "$TAG" -i "$1" \
         -A "action1=$4" -A "action2=$5" "$2" "$3"
@@ -32,7 +32,7 @@ shoot() {
     if grim ${geometry:+-g "$geometry"} "$path" && [[ -s "$path" ]]; then
         wl-copy < "$path"
         "$sDIR/Sounds.sh" --screenshot &
-        case "$(notify_actions "$iDIR/picture.png" "Captura guardada" "$label" Abrir Borrar)" in
+        case "$(notify_actions "$iDIR/picture.png" "Captura guardada" "$label<img src=\"$path\" alt=\"\"/>" Abrir Borrar)" in
             action1) xdg-open "$path" >/dev/null 2>&1 & ;;
             action2) rm -f "$path" ;;
         esac
@@ -91,7 +91,7 @@ case "$1" in
         if grim -g "$geometry" "$tmpfile" && [[ -s "$tmpfile" ]]; then
             wl-copy < "$tmpfile"
             "$sDIR/Sounds.sh" --screenshot &
-            case "$(notify_actions "$iDIR/picture.png" "Captura copiada" "Al portapapeles (sin guardar)" Editar Descartar)" in
+            case "$(notify_actions "$iDIR/picture.png" "Captura copiada" "Al portapapeles (sin guardar)<img src=\"$tmpfile\" alt=\"\"/>" Editar Descartar)" in
                 action1) swappy -f "$tmpfile" ;;
             esac
         else

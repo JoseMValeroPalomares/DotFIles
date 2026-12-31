@@ -13,12 +13,22 @@ Es translúcido: la opacidad del panel es el `alpha` de `surface`, al principio 
 - `swaync.service.d/gpu-intel.conf`: swaync dibuja en la Intel. Sin esto, cada aviso despierta la NVIDIA
   unos 4 s en portátiles híbridos. El aspecto no cambia.
 
+## Un diseño por tipo de aviso
+
+swaync solo distingue la urgencia. `tipos/tipos.so` se carga con él (`swaync.service.d/tipos.conf`) y añade a cada aviso
+clases CSS con su tipo y su tono: volumen, música, mensaje, batería, conexión, archivo, agenda, sistema o ajuste.
+
+- `tipos/tipos.conf`: qué aviso es de cada tipo, por aplicación, icono, clave o categoría. Se aplica al guardar.
+- `style.css`, sección «Avisos: por tipo»: el aspecto de cada uno.
+- `test-notify.sh [tipo…]`: manda ejemplos.
+
+Se compila al instalar (`make -C ~/.config/swaync/tipos`). Si falta, todos salen con el estilo común.
+
 ## Iconos
 
-`scripts/gen-icons.py` genera todos los PNG de `icons/` e `images/` con la paleta de wallust y los
-glifos de la Nerd Font, así que combinan con cada fondo. `WallustSwww.sh` lo lanza al cambiar de
-fondo. Los PNG no se versionan y conservan los nombres de siempre, de modo que los scripts de
-Hyprland no necesitan saber nada. Los errores van en baldosa roja rellena con cualquier fondo.
+`scripts/gen-icons.py` genera los PNG de `icons/` e `images/` con los glifos de la Nerd Font, sin fondo: el cuadro de
+color lo pinta `style.css`. No se versionan y conservan los nombres de siempre, de modo que los scripts de Hyprland no
+necesitan saber nada.
 
 ## Avisos del sistema (`notifyd`)
 
