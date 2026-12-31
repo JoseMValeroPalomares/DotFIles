@@ -59,10 +59,8 @@ end
 hl.bind("CTRL + SHIFT + code:47", hl.dsp.send_shortcut({ mods = "", key = "code:149" }), { description = "type ñ" })
 hl.bind("CTRL + SHIFT + ALT + code:47", hl.dsp.send_shortcut({ mods = "SHIFT", key = "code:149" }), { description = "type Ñ" })
 
--- Captura rápida del Panel (rofi)
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/panel-maestro/scripts/desktop/quick_capture.sh"), { description = "panel quick capture" })
--- Agenda del Panel (rofi; Super+Ctrl+K ya es «Move left into group»)
-hl.bind(mainMod .. " + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/panel-maestro/scripts/desktop/panel_agenda.py --menu"), { description = "panel agenda" })
+-- El Panel en un cajón a la derecha, como el del fondo (la misma tecla lo cierra): captura, calendario, rutinas, tareas y páginas
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/panel-maestro/scripts/desktop/panel_agenda.py --menu"), { description = "panel drawer (today, calendar, routines, tasks)" })
 
 -- Panel del fondo «Párate a mirar» (la misma tecla lo cierra). SUPER+I era «add master» en configs/Keybinds.lua
 hl.unbind(mainMod .. " + I")

@@ -1,15 +1,18 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
 <channel name="thunar" version="1.0">
+  <property name="last-view" type="string" value="ThunarDetailsView"/>
   <property name="last-icon-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_100_PERCENT"/>
   <property name="last-window-maximized" type="bool" value="true"/>
+  <property name="last-separator-position" type="int" value="224"/>
   <property name="misc-single-click" type="bool" value="false"/>
+  <property name="misc-date-style" type="string" value="THUNAR_DATE_STYLE_CUSTOM"/>
   <property name="misc-text-beside-icons" type="bool" value="false"/>
   <property name="misc-thumbnail-draw-frames" type="bool" value="false"/>
   <property name="misc-thumbnail-mode" type="string" value="THUNAR_THUMBNAIL_MODE_ONLY_LOCAL"/>
   <property name="last-show-hidden" type="bool" value="true"/>
   <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_38_PERCENT"/>
-  <property name="last-details-view-column-widths" type="string" value="50,50,147,138,98,512,50,50,552,50,50,89,50,539"/>
+  <property name="last-details-view-column-widths" type="string" value="50,50,162,162,162,693,50,50,810,50,50,99,50,216"/>
   <property name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"/>
   <property name="last-sort-order" type="string" value="GTK_SORT_ASCENDING"/>
   <property name="last-renamer-dialog-maximized" type="bool" value="true"/>
@@ -25,13 +28,10 @@
   <property name="last-toolbar-items" type="string" value="back:1,forward:1,location-bar:1,view-as-icons:1,view-as-detailed-list:1,view-as-compact-list:1,search:1,menu:1,open-parent:0,open-home:0,new-tab:0,new-window:0,toggle-split-view:0,undo:0,redo:0,zoom-out:0,zoom-in:0,zoom-reset:0,view-switcher:0,reload:0"/>
   <property name="last-location-bar" type="string" value="ThunarLocationButtons"/>
   <property name="shortcuts-icon-size" type="string" value="THUNAR_ICON_SIZE_16"/>
-  <property name="last-separator-position" type="int" value="224"/>
-  <property name="last-view" type="string" value="ThunarDetailsView"/>
   <property name="last-details-view-visible-columns" type="string" value="THUNAR_COLUMN_DATE_MODIFIED,THUNAR_COLUMN_NAME,THUNAR_COLUMN_SIZE,THUNAR_COLUMN_TYPE"/>
   <property name="last-details-view-column-order" type="string" value="THUNAR_COLUMN_NAME,THUNAR_COLUMN_DATE_MODIFIED,THUNAR_COLUMN_SIZE,THUNAR_COLUMN_TYPE"/>
-  <property name="misc-date-style" type="string" value="THUNAR_DATE_STYLE_CUSTOM"/>
-  <property name="misc-date-custom-style" type="string" value="%d/%m/%Y %H:%M"/>
   <property name="misc-folder-item-count" type="string" value="THUNAR_FOLDER_ITEM_COUNT_ONLY_LOCAL"/>
   <property name="misc-directory-specific-settings" type="bool" value="true"/>
   <property name="misc-status-bar-active-info" type="uint" value="29"/>
+  <property name="misc-date-custom-style" type="string" value="%d/%m/%Y %H:%M"/>
 </channel>

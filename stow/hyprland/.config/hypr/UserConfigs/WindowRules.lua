@@ -72,10 +72,20 @@ hl.window_rule({
     no_shadow = true,
 })
 
--- ── Spotify: deja ver un poco el escritorio (tema Nebulosa de Spicetify) ──
--- Spotify pinta su ventana opaca; la transparencia real solo puede ponerla Hyprland.
+-- ── Spotify · Lumbre ──
+-- 0.999 conserva la composición del fondo incluso en pantalla completa.
+-- El filtro de HyprWindowShade calcula el alfa de cada píxel.
+local lumbre = os.getenv("HOME") .. "/.config/spicetify/lumbre/"
+local shader = os.getenv("HOME") .. "/.local/state/spicetify/lumbre.glsl"
+local spotify = { class = "^([Ss]potify)$" }
+local shade = hl.version() == "0.57.2"
 hl.window_rule({
     name = "spotify-cristal",
-    match = { class = "^([Ss]potify)$" },
-    opacity = "0.80 0.78 0.80", -- foco / sin foco / pantalla completa
+    match = spotify,
+    opacity = shade and "0.999 0.999 0.999" or "0.92 0.90 0.92",
 })
+if shade then
+    hl.on("hyprland.start", function() hl.exec_cmd(lumbre .. "load-shade.sh") end)
+    hl.window_rule({name="spotify-fondo", match=spotify, tag="+shader:" .. shader})
+    hl.window_rule({name="spotify-pantalla-completa", match=spotify, tag="+shader_fullscreen_stack:1"})
+end

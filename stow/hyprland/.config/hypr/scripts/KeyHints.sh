@@ -65,4 +65,5 @@ GDK_BACKEND=$BACKEND yad \
 " Shift A" "Animations Menu" "Choose Animations via rofi" \
 " ALT G" "Gamemode! All animations OFF or ON" "toggle" \
 " ALT E" "Rofi Emoticons" "Emoticon" \
-" H" "Online Music" "(RofiBeats)"
+" H" "Online Music" "(RofiBeats)" \
+"" "" "" \
