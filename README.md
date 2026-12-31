@@ -165,6 +165,7 @@ Ningún componente falla si falta otro; como mucho, algo deja de responder:
 - Waybar llama a scripts de `~/.config/hypr/scripts`: sin `hyprland`, esos módulos no responden.
 - Los módulos de agenda y captura rápida usan `~/Projects/panel-maestro`. Si no existe, no hacen nada.
 - Super+I abre el panel del fondo animado, que está en `~/Projects/outer-wallpaper`. Si no existe, no hace nada.
+- Super+; y Super+Shift+; son el autoclicker, que está en `~/Projects/autoclicker` (`make install`). Si no existe, no hacen nada.
 - Sin `wallust`, las configs usan los colores guardados en `seeds/` (los del último fondo).
 - Si faltan los wallpapers, los scripts de fondos avisan de que la carpeta está vacía.
 

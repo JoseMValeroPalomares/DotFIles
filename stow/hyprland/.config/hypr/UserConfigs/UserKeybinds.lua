@@ -68,6 +68,10 @@ hl.bind(mainMod .. " + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects
 hl.unbind(mainMod .. " + I")
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/outer-wallpaper/bin/outer-mando"), { description = "live wallpaper panel" })
 
+-- Autoclicker (code:47 es la tecla ;): Super+; empieza y para; Super+Shift+; abre su panel. No hace nada si falta su proyecto
+hl.bind(mainMod .. " + code:47", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/autoclicker/bin/autoclicker toggle"), { description = "autoclicker on/off" })
+hl.bind(mainMod .. " + SHIFT + code:47", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Projects/autoclicker/bin/autoclicker panel"), { description = "autoclicker panel" })
+
 -- Modo pensando: no suspender mientras Claude Code trabaja (C de Claude; vuelve a pulsar para quitarlo)
 hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd(scriptsDir .. "/ThinkingMode.sh"), { description = "thinking mode (no suspend)" })
 
